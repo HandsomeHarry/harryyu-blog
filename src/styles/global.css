@@ -361,6 +361,73 @@ tbody th { font-size: 1.2rem; white-space: nowrap; }
 .hold.is-held::before { transform: scaleX(1); transition: transform 3s linear; }
 .hold span { position: relative; }
 
+/* ---------- Companion Cube desktop demo ---------- */
+
+.pc { --focus-ring: var(--ink); }
+.pc-screen { --focus-ring: #231f1a; position: relative; height: clamp(560px, 50vw, 680px); overflow: hidden; border: clamp(8px, 1vw, 14px) solid #14110e; background: linear-gradient(170deg, transparent 62%, #8b9070 62.2%) , linear-gradient(8deg, #b87f52 38%, transparent 38.2%), #cb9d62; color: #231f1a; font-size: 1rem; line-height: 1.45; }
+.pc-inner { display: contents; }
+.pc-bar { position: relative; z-index: 3; display: flex; justify-content: space-between; padding: 6px 16px; background: #14110e; color: #f1eadb; font-weight: 600; }
+.pc-win { position: absolute; z-index: 1; display: flex; flex-direction: column; background: #f4efe4; box-shadow: 0 10px 0 -4px rgb(20 17 14 / 0.22); outline: 1px solid rgb(20 17 14 / 0.25); }
+.pc-win.is-front { z-index: 2; box-shadow: 0 16px 0 -4px rgb(20 17 14 / 0.3); }
+.pc-writer { left: 3%; top: 60px; width: 46%; height: 62%; }
+.pc-browser { left: 34%; top: 96px; width: 50%; height: 64%; }
+.pc-calendar { right: 3%; top: 52px; width: 27%; height: 68%; }
+.pc-cube { left: 20%; top: 80px; width: 40%; height: 64%; }
+/* Like the real one, it hides when you are not using it. */
+.pc-cube:not(.is-front) { visibility: hidden; }
+.pc-title { padding: 10px 18px; background: #ded6c5; font-weight: 700; }
+.pc-page { flex: 1; min-height: 0; overflow: hidden; display: flex; align-items: flex-start; padding: 22px 26px; border: 0; background: #fffdf8; color: inherit; font-size: 1.125rem; line-height: 1.6; text-align: left; vertical-align: top; cursor: text; }
+.pc-page em { display: block; margin-top: 10px; color: #5c5448; }
+.pc-page:focus-visible { outline-offset: -4px; }
+.pc-caret { display: inline-block; width: 2px; height: 1.15em; margin-left: 1px; vertical-align: text-bottom; background: #231f1a; animation: caret 1.1s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+.pc-hint { padding: 8px 18px; background: #ded6c5; }
+.pc-tabs { display: flex; gap: 2px; padding: 8px 8px 0; background: #ded6c5; }
+.pc-tabs button { padding: 8px 14px; border: 0; background: none; font-weight: 600; }
+.pc-tabs button[aria-pressed="true"] { background: #f4efe4; }
+.pc-watch { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; padding: 16px; align-content: start; }
+.pc-scene { display: block; width: 100%; }
+.pc-scene.is-playing .cap { animation: keypress 1430ms infinite; }
+@keyframes keypress { 0%, 12%, 100% { transform: none; } 6% { transform: translateY(3px); } }
+.pc-video { margin-top: 10px; font-size: 1.125rem; font-weight: 700; line-height: 1.25; }
+.pc-watch li + li { border-top: 1px solid #d3c9b6; }
+.pc-watch li button { width: 100%; padding: 10px 4px; border: 0; background: none; text-align: left; line-height: 1.3; }
+.pc-watch li button:hover { text-decoration: underline; }
+.pc-watch li button[aria-current="true"] { font-weight: 700; }
+.pc-day { position: relative; flex: 1; min-height: 0; margin: 14px 16px; }
+.pc-day > span { position: absolute; left: 0; font-size: 0.9rem; line-height: 1; color: #5c5448; }
+.pc-day li { position: absolute; left: 44px; right: 0; padding: 8px 12px; border-bottom: 3px solid #f4efe4; font-weight: 600; line-height: 1.2; }
+.pc-day li[data-type="focus"] { background: #cb9d62; }
+.pc-day li[data-type="break"] { background: #ded6c5; }
+.pc-day li[data-type="meeting"] { background: #a7ab91; }
+.pc-day i { position: absolute; left: 38px; right: 0; height: 2px; background: #231f1a; transition: top 400ms linear; }
+.pc-switch { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: #ded6c5; line-height: 1.25; cursor: pointer; }
+.pc-switch input { flex: none; width: 20px; height: 20px; accent-color: #231f1a; }
+.pc-list { flex: 1; min-height: 0; overflow: auto; padding: 18px 20px; display: grid; gap: 18px; align-content: start; }
+.pc-list h3 { font-size: 1.15rem; margin-bottom: 6px; }
+.pc-list time { margin-right: 8px; color: #5c5448; font-weight: 400; }
+.pc-list li { padding: 6px 0 6px 14px; border-left: 3px solid #cb7a1f; }
+.pc-list li strong { display: block; }
+.pc-popup { position: absolute; z-index: 5; right: 3%; bottom: 96px; width: min(400px, 94%); min-height: 0; animation: arrive 260ms var(--ease); }
+@keyframes arrive { from { transform: translateY(20px); opacity: 0; } }
+.pc-dock { position: absolute; z-index: 4; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; gap: 4px; padding: 6px; background: #14110e; }
+.pc-dock button { display: grid; justify-items: center; gap: 3px; min-width: 78px; padding: 6px 8px; border: 0; background: none; color: #f1eadb; font-size: 0.95rem; line-height: 1.1; --focus-ring: #f1eadb; }
+.pc-dock button:focus-visible { outline-offset: -3px; }
+.pc-dock button[aria-pressed="true"] { background: #3a332a; }
+.pc-dock svg { width: 30px; height: 30px; }
+.pc-start { position: absolute; z-index: 6; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 24px; background: rgb(20 17 14 / 0.9); color: #f1eadb; text-align: center; --focus-ring: #f1eadb; }
+.pc-start p { max-width: 22ch; font-family: var(--display); font-size: clamp(1.6rem, 3.2vw, 2.6rem); font-weight: 500; line-height: 1.15; text-wrap: balance; }
+.pc-start .btn { background: #f1eadb; border-color: #f1eadb; color: #231f1a; font-size: 1.125rem; }
+.pc-start .btn:hover { background: #fff; }
+.pc-mind { display: grid; grid-template-columns: 3fr 3fr 5fr; gap: 1px; background: #3a332a; color: #ece4d6; }
+.pc-mind > div { padding: 14px 20px 18px; background: #14110e; }
+.pc-mind dt { display: flex; align-items: center; gap: 10px; color: #ab9f8e; font-size: 1rem; }
+.pc-mind > :last-child dt::before { content: ""; width: 22px; height: 10px; background: #3a332a; }
+.pc-mind .is-lit dt::before { background: var(--pull); }
+.pc-mind dd { min-height: 3em; font-weight: 600; line-height: 1.35; }
+.pc-note { margin-top: 14px; color: var(--ink-soft); max-width: 66ch; }
+html:not(.js) .pc-start { display: none; }
+
 /* ---------- Interactive pieces in the case studies ---------- */
 
 .tryits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 4vw, 64px); align-items: start; }
@@ -481,6 +548,24 @@ tbody th { font-size: 1.2rem; white-space: nowrap; }
   .stacked, .stacked tbody, .stacked tr, .stacked th, .stacked td { display: block; }
   .stacked tr { border-top: 1px solid var(--line); padding-block: 18px; }
   .stacked th, .stacked td { border: 0; padding: 0 0 4px; }
+}
+
+@media (max-width: 860px) {
+  .pc-screen { height: 620px; }
+  .pc-win { inset: 36px 0 74px; width: auto; height: auto; visibility: hidden; box-shadow: none !important; outline: 0; }
+  .pc-win.is-front { visibility: visible; }
+  .pc-dock { left: 0; right: 0; bottom: 0; transform: none; }
+  .pc-dock button { flex: 1; min-width: 0; padding-inline: 2px; }
+  .pc-watch { grid-template-columns: minmax(0, 1fr); }
+  .pc-popup { right: 3%; bottom: 84px; }
+  .pc-mind { grid-template-columns: minmax(0, 1fr); }
+  .pc-mind > div { padding-block: 10px; }
+  .pc-mind dd { min-height: 0; }
+  .pc-mind > :last-child dd { min-height: 2.7em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pc-caret, .pc-scene.is-playing .cap, .pc-popup { animation: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
