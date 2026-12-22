@@ -2,7 +2,7 @@
 import { Picture } from "astro:assets";
 import BaseLayout from "../components/BaseLayout.astro";
 import ReadingGame from "../components/ReadingGame.astro";
-import { experience, leadership, awards, education, skills } from "../data/resume";
+import { experience, education, skills } from "../data/resume";
 import boss from "../assets/adhd/boss.jpg";
 import history from "../assets/cube/history.jpg";
 
@@ -22,8 +22,8 @@ const shot = { formats: ["webp"] as const, widths: [480, 800, 1200, 1600], sizes
         My app helps people who live with it.
       </p>
       <p class="links">
-        <a href="#work">See the work</a>
-        <a href="/Resume_HarryYu.pdf">Résumé</a>
+        <a href="/HarryYu_Resume_Game.pdf">Game résumé</a>
+        <a href="/HarryYu_Resume_Software.pdf">Software résumé</a>
         <a href="https://github.com/HandsomeHarry">GitHub</a>
         <a href="mailto:harryyu2002@gmail.com">Email</a>
       </p>
@@ -44,7 +44,7 @@ const shot = { formats: ["webp"] as const, widths: [480, 800, 1200, 1600], sizes
           What does ADHD feel like? A first-person puzzle game that turns symptoms into
           mechanics: your aim drifts, your task list fogs over, and the furniture talks to you.
         </p>
-        <p class="soft">Director, programmer and level designer. Godot, GDScript, Blender. 500+ downloads in its first week.</p>
+        <p class="soft">Director, programmer and level designer. Godot, GDScript, Blender. 500+ downloads in its first week, and still in development.</p>
       </div>
     </article>
 
@@ -66,6 +66,24 @@ const shot = { formats: ["webp"] as const, widths: [480, 800, 1200, 1600], sizes
   <section id="also" class="section wrap" aria-labelledby="also-h">
     <h2 id="also-h">Also built</h2>
     <ul class="rows">
+      <li>
+        <div><h3>Five team games at CMU</h3><p class="soft">2026 to now</p></div>
+        <p>
+          I was the programmer on every team, building gameplay, input and interaction in Unity and C#.
+          Each game ran on different hardware, including VR, custom controllers and DDR dance pads.
+        </p>
+      </li>
+      <li>
+        <div><h3>Pebble voice assistant</h3><p class="soft">2026</p></div>
+        <p>A watchface and voice assistant for the Pebble Time 2, built with the Pebble SDK and a text-to-speech pipeline.</p>
+      </li>
+      <li>
+        <div><h3>Self-hosted AI agents</h3><p class="soft">2026 to now</p></div>
+        <p>
+          An agent stack on a server I run myself, routing between model providers. I maintain my own
+          patches to its Python gateway and retest them with every upstream update.
+        </p>
+      </li>
       <li>
         <div><h3>DIY Perks China</h3><p class="soft">2020 to now</p></div>
         <p>
@@ -94,7 +112,7 @@ const shot = { formats: ["webp"] as const, widths: [480, 800, 1200, 1600], sizes
   <section id="experience" class="section wrap" aria-labelledby="experience-h">
     <h2 id="experience-h">Experience</h2>
     <ul class="rows">
-      {[...experience, ...leadership].map((e) => (
+      {experience.map((e) => (
         <li>
           <div>
             <h3>{e.org}</h3>
@@ -109,12 +127,11 @@ const shot = { formats: ["webp"] as const, widths: [480, 800, 1200, 1600], sizes
 
   <div class="section wrap pair">
     <section aria-labelledby="education-h">
-      <h2 id="education-h">Education and awards</h2>
+      <h2 id="education-h">Education</h2>
       <div class="stack">
         {education.map((e) => (
           <div><h3>{e.school}</h3><p>{e.degree}</p><p class="soft">{e.dates}</p></div>
         ))}
-        {awards.map((a) => <div><h3>{a.title}</h3><p>{a.detail}</p></div>)}
       </div>
     </section>
     <section aria-labelledby="skills-h">

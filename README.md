@@ -18,7 +18,7 @@ Vercel builds and deploys the site from the default branch.
 | ---- | ----- |
 | Homepage copy | `src/pages/index.astro` |
 | Case studies | `src/pages/work/*.astro`, images in `src/assets/` |
-| Experience, awards, education, skills | `src/data/resume.ts` (keep in step with `public/Resume_HarryYu.pdf`) |
+| Experience, awards, education, skills | `src/data/resume.ts` (keep in step with `public/HarryYu_Resume_*.pdf`) |
 | Garage log | `src/data/garage.ts` |
 | Colors, type and layout | `src/styles/global.css` |
 | The reading minigame | `src/components/ReadingGame.astro`, `src/lib/reading-game.ts`, physics in `src/lib/pull.ts` |
