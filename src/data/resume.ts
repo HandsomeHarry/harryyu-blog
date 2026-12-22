@@ -1,5 +1,5 @@
 // Résumé content for the homepage, mirrored from public/Resume_HarryYu.pdf.
-// Keep this in step with the PDF; projects live in src/content/projects.
+// Keep this in step with the PDF; case studies live in src/pages/work.
 
 export type Entry = {
   org: string;
@@ -7,12 +7,11 @@ export type Entry = {
   dates: string;
   place: string;
   points: string[];
-  href?: string;
 };
 
 export const experience: Entry[] = [
   {
-    org: "Peking University — HOME Lab",
+    org: "Peking University, HOME Lab",
     role: "Research Assistant, real-time 3D human pose estimation",
     dates: "Jun 2025 – Dec 2025",
     place: "Beijing",
@@ -44,11 +43,10 @@ export const experience: Entry[] = [
     ],
   },
   {
-    org: "DIY Perks — authorized Bilibili channel",
+    org: "DIY Perks, authorized Bilibili channel",
     role: "Channel Operator, Translator & Proofreader",
     dates: "Nov 2020 – present",
     place: "Online",
-    href: "/work/diy-perks-china",
     points: [
       "Lead a 7-person team localizing videos across Bilibili, Tencent, Baidu and Xigua on a weekly schedule.",
       "160+ videos, 250M cumulative views, 1M+ followers in the first month.",
@@ -80,11 +78,10 @@ export const leadership: Entry[] = [
   },
 ];
 
-export const awards: { title: string; detail: string; href?: string }[] = [
+export const awards: { title: string; detail: string }[] = [
   {
     title: "Design patent CN306847318S, 2021",
     detail: "An all-in-one computer built under an ergonomic mechanical keyboard.",
-    href: "/work/keyboard-computer",
   },
   {
     title: "DeisHacks Best Marketing Award, 2023",
@@ -96,15 +93,18 @@ export const awards: { title: string; detail: string; href?: string }[] = [
   },
 ];
 
-export const education = {
-  school: "Brandeis University",
-  degree: "B.S. Computer Science, minor in Economics",
-  dates: "Sept 2021 – May 2025",
-  notes: [
-    "Dean's List, Fall 2023 and Spring 2025.",
-    "Coursework: Human–Computer Interaction, Practical Machine Learning with Big Data, Software Entrepreneurship, Probability & Statistics, Applied Linear Algebra, Mobile App Development.",
-  ],
-};
+export const education = [
+  {
+    school: "Carnegie Mellon University, Entertainment Technology Center",
+    degree: "Entertainment Technology",
+    dates: "Current",
+  },
+  {
+    school: "Brandeis University",
+    degree: "B.S. Computer Science, minor in Economics",
+    dates: "Sept 2021 – May 2025",
+  },
+];
 
 export const skills: [string, string][] = [
   ["Programming", "Python, Java, Rust, TypeScript, GDScript"],

@@ -1,0 +1,68 @@
+---
+// The Companion Cube nudge, rebuilt for the browser: saving is one click,
+// snoozing takes a three-second hold.
+---
+
+<div class="nudge" data-nudge>
+  <div class="nudge-card">
+    <p data-nudge-lead>You were watching</p>
+    <p class="nudge-title" data-nudge-title>“Keyboard review videos”</p>
+    <p data-nudge-body>Save that to the Vault and keep working on “History essay”?</p>
+    <div class="nudge-actions" data-nudge-actions>
+      <button type="button" class="hold" data-snooze><span>Hold to snooze</span></button>
+      <button type="button" class="save" data-save>Save to Vault</button>
+    </div>
+    <button type="button" class="again" data-again hidden>Drift again</button>
+  </div>
+</div>
+
+<script>
+  const HOLD = 3000;
+  for (const root of document.querySelectorAll<HTMLElement>("[data-nudge]")) {
+    const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const lead = q("[data-nudge-lead]"), title = q("[data-nudge-title]"), body = q("[data-nudge-body]");
+    const actions = q("[data-nudge-actions]"), again = q<HTMLButtonElement>("[data-again]");
+    const snooze = q<HTMLButtonElement>("[data-snooze]"), save = q<HTMLButtonElement>("[data-save]");
+    title.setAttribute("aria-live", "polite");
+    let snoozes = 0, timer = 0;
+
+    const say = (a: string, b: string, c: string, done: boolean) => {
+      lead.textContent = a;
+      title.textContent = b;
+      body.textContent = c;
+      const focused = root.contains(document.activeElement);
+      actions.hidden = done;
+      again.hidden = !done;
+      if (focused) (done ? again : save).focus();
+    };
+    const release = () => {
+      clearTimeout(timer);
+      timer = 0;
+      snooze.classList.remove("is-held");
+    };
+    const press = () => {
+      if (timer) return;
+      snooze.classList.add("is-held");
+      timer = window.setTimeout(() => {
+        release();
+        snoozes++;
+        say("Snoozed", "Five more minutes", "The three-second hold makes snoozing a choice, not a reflex.", true);
+      }, HOLD);
+    };
+    snooze.addEventListener("pointerdown", press);
+    for (const type of ["pointerup", "pointerleave", "pointercancel", "blur"]) snooze.addEventListener(type, release);
+    snooze.addEventListener("keydown", (e) => {
+      if (e.key === " " || e.key === "Enter") { e.preventDefault(); press(); }
+    });
+    snooze.addEventListener("keyup", release);
+    snooze.addEventListener("contextmenu", (e) => e.preventDefault());
+    save.addEventListener("click", () => {
+      snoozes = 0;
+      say("Idea saved", "Keyboard review videos", "It will be in the Vault after work.", true);
+    });
+    again.addEventListener("click", () =>
+      snoozes >= 2
+        ? say("Feeling tired?", "Stand up. Walk. Hydrate.", "Snoozing often gets a rest suggestion, never a scolding.", false)
+        : say("You were watching", "“Keyboard review videos”", "Save that to the Vault and keep working on “History essay”?", false));
+  }
+</script>

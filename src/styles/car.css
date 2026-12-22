@@ -1,0 +1,262 @@
+/* Styles for the 944 on /garage: drawing, pop-up lamps, rain on the glass. */
+
+/* ---------- The car: one 944 as the page backdrop ---------- */
+
+.bg-car {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  color: var(--ink-soft);
+  overflow: hidden;
+}
+
+/* a light ground fog: paper-coloured haze that thickens toward the road
+   and drifts in a few loose banks, softening the drawing's contrast */
+.bg-car::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 18% at 22% 78%, color-mix(in srgb, var(--paper) 30%, transparent), transparent 70%),
+    radial-gradient(55% 16% at 78% 70%, color-mix(in srgb, var(--paper) 26%, transparent), transparent 70%),
+    radial-gradient(70% 20% at 50% 92%, color-mix(in srgb, var(--paper) 34%, transparent), transparent 70%),
+    linear-gradient(to top, color-mix(in srgb, var(--paper) 22%, transparent), transparent 55%);
+}
+
+/* sits centred in the band between the header rule and the page bottom,
+   then nudged down by 14% of its own height */
+.car-frame {
+  position: absolute;
+  left: 50%;
+  top: calc((100vh + var(--head-h, 72px)) / 2);
+  transform: translate(-50%, -36%);
+  width: max(960px, 136vw);
+  perspective: 1200px;
+  /* out of focus behind the wet window (see .glass-layer) */
+  filter: blur(1.2px);
+}
+
+.car-frame > .car-svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+  opacity: 0.55;
+  /* the middle of the car clears out so the words stay readable;
+     the sides — where the lamps are — keep their weight */
+  -webkit-mask-image: linear-gradient(
+    to right,
+    #000 0%,
+    #000 20%,
+    rgba(0, 0, 0, 0.35) 30%,
+    rgba(0, 0, 0, 0.04) 40%,
+    rgba(0, 0, 0, 0.04) 60%,
+    rgba(0, 0, 0, 0.35) 70%,
+    #000 80%,
+    #000 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    #000 0%,
+    #000 20%,
+    rgba(0, 0, 0, 0.35) 30%,
+    rgba(0, 0, 0, 0.04) 40%,
+    rgba(0, 0, 0, 0.04) 60%,
+    rgba(0, 0, 0, 0.35) 70%,
+    #000 80%,
+    #000 100%
+    );
+}
+
+/* Rigid headlight meshes: full-opacity sibling of the masked car artwork.
+   Depth-sorted opaque fills occlude the lid; it never fades away. */
+.headlight-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.headlight-face {
+  stroke: var(--ink-soft);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  fill: var(--paper);
+  transition: fill var(--t-med) var(--ease), stroke var(--t-med) var(--ease);
+}
+
+.face-lid {
+  fill: var(--paper);
+  stroke: none;
+  transition: fill var(--t-med) var(--ease);
+}
+/* Original hand-shaped SVG ribbon: its width varies with the car linework.
+   Only the ink is translucent; the underlying cover stays fully opaque. */
+.lid-ink {
+  fill: var(--ink-soft);
+  fill-opacity: .55;
+  stroke: none;
+  transition: fill var(--t-med) var(--ease);
+}
+.face-rear { fill: color-mix(in srgb, var(--paper) 72%, #171715); }
+.face-side-inner { fill: color-mix(in srgb, var(--paper) 58%, #171715); }
+.face-side-outer { fill: color-mix(in srgb, var(--paper) 76%, #171715); }
+.face-bulb { fill: #20211e; stroke: #555047; stroke-width: 2; }
+.lamp-bezel { fill: #0e1110; stroke: #777669; stroke-width: 2; }
+.lamp-ring { fill: none; stroke: #fff1c4; stroke-opacity: .48; stroke-width: .8; }
+.lamp-flutes { fill: none; stroke: #684e2d; stroke-opacity: .24; stroke-width: .9; }
+.lamp-highlight { fill: none; stroke: #fffdf2; stroke-opacity: .78; stroke-width: 1.7; stroke-linecap: round; }
+
+/* rain beads on the glass: above the car and its fog, below the copy */
+.glass-layer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 300ms var(--ease);
+}
+
+.glass-layer.is-on {
+  opacity: 1;
+}
+
+/* aura layer: above the drawing, below the copy — the glow lights the
+   page without washing over the type */
+.glow-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* interactive layer: same box as the car, above the text, clicks land here */
+.lamp-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.lamp-frame {
+  position: absolute;
+  left: 50%;
+  top: calc((100vh + var(--head-h, 72px)) / 2);
+  transform: translate(-50%, -36%);
+  width: max(960px, 136vw);
+  aspect-ratio: 1200 / 720;
+}
+
+/* aura: a radial gradient that lives on the interactive layer, so the
+   centre mask on the drawing cannot dim it. Screen blend keeps it light. */
+.lamp-glow {
+  position: absolute;
+  width: 18%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.86);
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 50% 50%,
+      color-mix(in srgb, var(--signal) 72%, white 10%) 0%,
+      color-mix(in srgb, var(--signal) 38%, transparent) 30%,
+      color-mix(in srgb, var(--signal) 10%, transparent) 52%,
+      transparent 72%);
+  filter: blur(7px) saturate(1.1);
+  mix-blend-mode: screen;
+  will-change: opacity, transform;
+}
+
+.lamp-glow::after {
+  content: "";
+  position: absolute;
+  inset: 31%;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    color-mix(in srgb, var(--signal) 80%, white 12%) 0%,
+    color-mix(in srgb, var(--signal) 45%, transparent) 55%,
+    transparent 78%);
+  filter: blur(3px);
+}
+
+.lamp-glow-l {
+  left: 25.167%;
+  top: 50.21%;
+}
+
+.lamp-glow-r {
+  left: 74.833%;
+  top: 50.21%;
+}
+
+[data-theme="night"] .lamp-glow {
+  opacity: 0.62;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.lamp-hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 12%;
+  height: 16%;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  border-radius: 999px;
+}
+
+.lamp-hotspot-l {
+  left: 25.167%;
+  top: 50.21%;
+}
+
+.lamp-hotspot-r {
+  left: 74.833%;
+  top: 50.21%;
+}
+
+.lamp-hotspot:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* The emissive surface shares the existing Konami flash. */
+.bg-car.flash .lamp-emission {
+  animation: lamp-glow-flash 480ms var(--ease);
+}
+
+@keyframes lamp-glow-flash {
+  0%, 50%, 100% { opacity: 1; }
+  25%, 75% { opacity: .2; }
+}
+
+@media (max-width: 760px) {
+  .car-frame,
+  .lamp-frame {
+    /* Keep both projected lamps and their touch targets inside the viewport. */
+    width: 160vw;
+  }
+
+  .car-frame > .car-svg {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .headlight-face,
+  .lid-ink {
+    transition: none;
+  }
+}

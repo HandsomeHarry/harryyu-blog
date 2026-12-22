@@ -1,0 +1,189 @@
+---
+import BaseLayout from "../../components/BaseLayout.astro";
+import Figure from "../../components/Figure.astro";
+import ReadingGame from "../../components/ReadingGame.astro";
+import boss from "../../assets/adhd/boss.jpg";
+import wizard from "../../assets/adhd/wizard.jpg";
+import reading from "../../assets/adhd/reading.jpg";
+import taskList from "../../assets/adhd/task-list.jpg";
+import morph from "../../assets/adhd/morph.jpg";
+import greybox from "../../assets/adhd/greybox.jpg";
+import arena from "../../assets/adhd/arena.jpg";
+import levelMap from "../../assets/adhd/level-map.jpg";
+import sketchBoss from "../../assets/adhd/sketch-boss.jpg";
+import sketchReading from "../../assets/adhd/sketch-reading.jpg";
+import ghost from "../../assets/adhd/ghost.jpg";
+import deathCam from "../../assets/adhd/death-cam.jpg";
+import ice from "../../assets/adhd/ice.jpg";
+
+const third = "(min-width: 640px) 32vw, 100vw";
+const half = "(min-width: 640px) 48vw, 100vw";
+---
+
+<BaseLayout
+  title="ADHD Simulator, a game by Harry Yu"
+  description="A first-person puzzle game that turns ADHD symptoms into mechanics. How it was designed, playtested and built in Godot."
+>
+  <article class="case wrap">
+    <header class="case-head">
+      <div>
+        <h1>ADHD Simulator</h1>
+        <p>A first-person puzzle game where the symptoms of ADHD are the rules you play by.</p>
+      </div>
+      <dl class="facts">
+        <div><dt>My role</dt><dd>Main director, programmer, level designer</dd></div>
+        <div><dt>Made with</dt><dd>Godot, GDScript, Blender</dd></div>
+        <div><dt>Result</dt><dd>3+ hours of play, 500+ downloads in the first week</dd></div>
+      </dl>
+    </header>
+    <Figure src={boss} eager sizes="100vw" alt="First-person view of a torch-lit stone arena at dusk. A pink star wand points at a floating ghost while lava burns to the right." caption="The boss fight. Props around the arena drag your crosshair while you try to aim." />
+
+    <section>
+      <div class="prose">
+        <h2>Agreement is easy. Recognition is hard.</h2>
+        <p>
+          I grew up with ADHD and with the labels that come with it: lazy, careless, not trying hard
+          enough. Explaining rarely changed anyone’s mind. The Ice Bucket Challenge suggested another
+          way. It never explained ALS, but it made people gasp from the cold.
+        </p>
+        <p>So instead of arguing, I made something you have to go through yourself.</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="prose">
+        <h2>Each mechanic starts from a symptom</h2>
+        <p>
+          I watched and interviewed people with ADHD around me, then designed the mechanics from what
+          they described. The game opens like an ordinary first-person game and brings these in gradually.
+          Some are exaggerated on purpose.
+        </p>
+      </div>
+      <table class="stacked">
+        <thead><tr><th scope="col">Mechanic</th><th scope="col">Symptom</th><th scope="col">What happens to you</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Magneto</th><td>Impulsiveness</td><td>Random objects pull your view toward them and whisper advice on procrastinating.</td></tr>
+          <tr><th scope="row">Reading minigame</th><td>Inability to focus</td><td>You hover each word to read it while other words drag the cursor away. You are meant to lose.</td></tr>
+          <tr><th scope="row">Fuzzy task list</th><td>Prioritization difficulty</td><td>Everything but the current task sits behind mist or turns into unrelated words.</td></tr>
+          <tr><th scope="row">Talking props</th><td>Sensory gating deficit</td><td>Objects speak up while Magneto is pulling at you, with lines written live by a language model.</td></tr>
+          <tr><th scope="row">Daydream</th><td>Creativity</td><td>Stare at an object long enough and it becomes something else. Later, this is how you win.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <div class="trio crop">
+        <Figure src={reading} sizes={third} alt="An open book with most of its text faded, leaving only a few words dark enough to read." caption="The reading minigame. The passage is dull on purpose, so skipping ahead is tempting." />
+        <Figure src={taskList} sizes={third} alt="A scroll listing tasks, most of them hidden behind patches of grey fog." caption="The fuzzy task list." />
+        <Figure src={morph} sizes={third} alt="A burst of green smoke on a brick wall where a torch used to be." caption="Daydream, mid-change: a wall torch on its way to becoming a potion." />
+      </div>
+    </section>
+
+    <section>
+      <div class="prose">
+        <h2>Try the reading minigame</h2>
+        <p>This is a small browser version. The original is longer and less forgiving.</p>
+      </div>
+      <ReadingGame />
+    </section>
+
+    <section>
+      <div class="split">
+        <div class="prose">
+          <h2>From a messy bedroom to a ghost</h2>
+          <p>
+            <strong>The Reality</strong> starts in a cluttered bedroom with no clear objective, then moves
+            to a classroom where you are called on to read aloud.
+          </p>
+          <p>
+            <strong>The Imaginary</strong> is where you drift to. A wizard hands you a wand that stands for
+            ADHD and teaches you to use Daydream on purpose.
+          </p>
+          <p>
+            <strong>The Struggle</strong> is a two-stage fight with a ghost. Potions stand for medication:
+            they pause Magneto for a while, then leave you slower and with a narrower view. They help, and
+            they do not fix everything. Beat the ghost and it turns out to be the wizard.
+          </p>
+        </div>
+        <Figure src={wizard} alt="A cartoon wizard with a white beard and blue hat faces the player in a torch-lit dungeon." caption="The wizard was added after playtesting, to explain the metaphor." />
+      </div>
+    </section>
+
+    <section>
+      <div class="prose">
+        <h2>What the first playtest changed</h2>
+        <p>
+          <strong>Players missed the metaphor.</strong> Some did not see how the mechanics related to ADHD.
+          We added the wizard, who narrates the story and slowly connects the wand and the potion to it.
+        </p>
+        <p>
+          <strong>The game stated a problem and stopped.</strong> The ending, where the ghost becomes the
+          wizard, was added so the story lands on acceptance.
+        </p>
+        <p>
+          <strong>Scenes were crowded and the boss was bland.</strong> People got lost, so the maps went
+          through several iterations. The fight was rebuilt to combine Daydream, Magneto and potions.
+        </p>
+      </div>
+      <div class="duo crop">
+        <Figure src={greybox} sizes={half} alt="Untextured white blocks laid out in the Godot editor." caption="Blocking out the arena" />
+        <Figure src={arena} sizes={half} alt="The finished arena, with brick walls, torches and the wizard in the middle." caption="The same idea, finished" />
+        <Figure src={sketchBoss} sizes={half} alt="Hand-drawn diagrams of two boss stages with a ring of fire and damage zones." caption="Planning the two boss stages" />
+        <Figure src={levelMap} sizes={half} alt="Overhead wireframe of a level showing rooms and corridors in pale blue on black." caption="A level seen from above" />
+      </div>
+    </section>
+
+    <section>
+      <div class="prose">
+        <h2>How the props talk back</h2>
+        <p>
+          The props use a language model and text-to-speech, so their lines fit where you are and what you
+          are doing. Network calls fail, and a silent prop breaks the effect, so every step has a way out.
+        </p>
+      </div>
+      <ol class="flow">
+        <li><strong>You come close</strong><span>If the prop spoke recently, a cooldown keeps it quiet.</span></li>
+        <li><strong>Gather context</strong><span>The scene, plus who this prop is.</span></li>
+        <li><strong>Write a line</strong><span>On a timeout or a bad reply, use the fallback bank.</span></li>
+        <li><strong>Speak it</strong><span>If speech synthesis fails, play cached audio.</span></li>
+        <li><strong>Make it strange</strong><span>Add reverb and vary the pitch.</span></li>
+        <li><strong>Pull</strong><span>Magneto starts, a timer runs, and the prop goes idle.</span></li>
+      </ol>
+    </section>
+
+    <section>
+      <div class="trio crop">
+        <Figure src={ghost} sizes={third} alt="A pale ghost with large hollow eyes fills the screen." caption="Boss behavior runs on behavior trees." />
+        <Figure src={deathCam} sizes={third} alt="Overhead view of the round arena with two glowing lava pools." caption="The death camera pulls up over the arena." />
+        <Figure src={ice} sizes={third} alt="Low-poly icebergs and blue crystals under a cloudy sky." caption="The ice level is a slow errand, to make you feel the tedium." />
+      </div>
+    </section>
+
+    <section>
+      <div class="prose"><h2>What players said the second time</h2></div>
+      <div class="quotes">
+        <figure><blockquote>“I can feel that the harder I try, the less control I have.”</blockquote></figure>
+        <figure><blockquote>“I keep getting frustrated that I couldn’t just look where I wanted, then realized that was the point. I then texted my roommate with ADHD to apologize.”</blockquote></figure>
+      </div>
+    </section>
+
+    <section>
+      <div class="split">
+        <div class="prose">
+          <h2>What I’d still fix</h2>
+          <p>
+            Controls that feel unreliable on purpose can just feel unreliable. One player could not tell
+            until the wizard explained it, so the game needs to signal its intent earlier.
+          </p>
+          <p>
+            It also shows the problem better than it shows ways to cope. That question became my next
+            project.
+          </p>
+        </div>
+        <Figure src={sketchReading} alt="A pencil sketch of an open book with a timer on one side and a focus bar." caption="The first sketch of the reading minigame." />
+      </div>
+    </section>
+
+    <section class="next"><a href="/work/companion-cube">Next: Companion Cube</a></section>
+  </article>
+</BaseLayout>

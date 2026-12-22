@@ -1,0 +1,127 @@
+---
+import BaseLayout from "../../components/BaseLayout.astro";
+import Figure from "../../components/Figure.astro";
+import NudgeDemo from "../../components/NudgeDemo.astro";
+import history from "../../assets/cube/history.jpg";
+import vault from "../../assets/cube/vault.jpg";
+import rhythm from "../../assets/cube/rhythm.jpg";
+const half = "(min-width: 640px) 48vw, 100vw";
+---
+
+<BaseLayout
+  title="Companion Cube, an app by Harry Yu"
+  description="A local-first desktop companion for people with ADHD. It notices drift, saves the distraction for later and never scores you."
+>
+  <article class="case wrap">
+    <header class="case-head">
+      <div>
+        <h1>Companion Cube</h1>
+        <p>A desktop companion that notices when you drift, and is kind about it.</p>
+      </div>
+      <dl class="facts">
+        <div><dt>My role</dt><dd>User research, design, engineering, testing</dd></div>
+        <div><dt>Made with</dt><dd>Rust, Tauri, SQLite, Qwen with LoRA</dd></div>
+        <div><dt>Source</dt><dd><a href="https://github.com/HandsomeHarry/companion-cube-ui">companion-cube-ui on GitHub</a></dd></div>
+      </dl>
+    </header>
+
+    <NudgeDemo />
+
+    <section>
+      <div class="prose">
+        <h2>Most focus tools punish you</h2>
+        <p>
+          Blockers treat distraction as a failure of willpower. Streaks work until one breaks, and then
+          people quit. Cloud trackers turn your day into a score on someone else’s server. Planners ask
+          for planning, which becomes the thing you do instead of the work.
+        </p>
+        <p>
+          For someone with ADHD, shame is often what ends the attempt. I wanted a tool that tracks on its
+          own, keeps everything on your computer, and helps you find your way back.
+        </p>
+      </div>
+    </section>
+
+    <section>
+      <div class="prose">
+        <h2>Two versions that did not work</h2>
+        <p>
+          <strong>The first one kept score.</strong> It rated each hour and marked distractions in red. A UI
+          designer who tried it said the scoring made them nervous, like working on a test.
+        </p>
+        <p>
+          <strong>The second one talked too much.</strong> It had modes and written summaries. A head of
+          engineering told me that reading a paragraph was too much after a day of work.
+        </p>
+        <p>
+          So I removed the score, the modes and the paragraphs. What was left was a one-line nudge, a place
+          to put ideas, and a timeline that fills itself in.
+        </p>
+      </div>
+    </section>
+
+    <section>
+      <div class="split">
+        <div class="prose">
+          <h2>The Vault keeps the rabbit hole</h2>
+          <p>
+            A distraction is often a good idea at a bad time. One click saves the tabs and apps you had open,
+            so letting go does not mean losing it.
+          </p>
+        </div>
+        <Figure src={vault} alt="The Vault window, a table of saved ideas such as Keyboard Reviews and History of the QWERTY Layout, with the number of tabs in each." />
+      </div>
+    </section>
+
+    <section>
+      <div class="duo">
+        <Figure src={history} sizes={half} alt="The History window, with activities grouped under headings such as Writing History Essay and Lunch Break." caption="History groups your day automatically. Dragging an item to another group also tells the model it guessed wrong." />
+        <Figure src={rhythm} sizes={half} alt="The Rhythm window, reporting weekday mornings from 9 to 11 as the best focus window." caption="Rhythm shows when you focus best. The detailed numbers stay hidden until you ask, so they cannot turn into a score." />
+      </div>
+    </section>
+
+    <section>
+      <div class="prose">
+        <h2>Deciding when to speak up</h2>
+        <p>
+          The same video can be research or avoidance, so matching keywords is not enough. A language model
+          reads the context of the last hour and judges intent. It runs locally: activity logs are private,
+          and constant API calls would make a free app impossible.
+        </p>
+      </div>
+      <ol class="flow">
+        <li><strong>Capture</strong><span>App focus, window title, URL and idle time, stored in SQLite.</span></li>
+        <li><strong>Condense</strong><span>Filter noise and merge continuous events.</span></li>
+        <li><strong>Add context</strong><span>Your profile, the past hour and the past 15 minutes.</span></li>
+        <li><strong>Judge</strong><span>A local Qwen model, tuned on labeled drift data.</span></li>
+        <li><strong>Nudge or stay silent</strong><span>When the model is unsure or fails, it stays silent.</span></li>
+        <li><strong>Learn</strong><span>At the end of the day, your corrections update how it decides.</span></li>
+      </ol>
+      <p class="flow-note">
+        Focus-state classification reached 76.8% accuracy. If your laptop is too weak for the model, it can run
+        on another machine at home while the client stays light.
+      </p>
+    </section>
+
+    <section>
+      <div class="prose"><h2>What beta testers said</h2></div>
+      <div class="quotes">
+        <figure><blockquote>“It feels like a companion that doesn’t punish me.”</blockquote><figcaption>Junior developer</figcaption></figure>
+        <figure><blockquote>“Sometimes I had to correct it (it grouped all my biology browsing together) but it actually learned from the feedback.”</blockquote><figcaption>Biology undergraduate</figcaption></figure>
+      </div>
+    </section>
+
+    <section>
+      <div class="prose">
+        <h2>What’s missing</h2>
+        <p>
+          Testers want it to sync between devices, and merging activity logs is the hard part. The Vault needs
+          grouping. The surprise was a neurotypical tester who called it a safety net, so this may be useful to
+          more people than I designed it for.
+        </p>
+      </div>
+    </section>
+
+    <section class="next"><a href="/work/adhd-simulator">Next: ADHD Simulator</a></section>
+  </article>
+</BaseLayout>

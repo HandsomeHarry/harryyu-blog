@@ -2,13 +2,9 @@
 import BaseLayout from "../components/BaseLayout.astro";
 ---
 
-<BaseLayout title="404 — Shiyi Yu">
-  <section class="hero" aria-label="Not found">
-    <p class="label mono">error 404 / off the map</p>
-    <h1 style="font-size: clamp(34px, 6vw, 64px)">Wrong turn.</h1>
-    <p class="statement">Back to the road.</p>
-    <p class="mono">
-      <a href="/">← harryyu.dev</a>
-    </p>
-  </section>
+<BaseLayout title="Page not found, Harry Yu" description="This page does not exist." noindex>
+  <div class="lost wrap">
+    <h1>There’s no page here.</h1>
+    <p>It may have moved when the site was rebuilt. <a href="/#work">See the work</a> or <a href="/">go to the homepage</a>.</p>
+  </div>
 </BaseLayout>

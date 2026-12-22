@@ -1,0 +1,34 @@
+---
+import BaseLayout from "../components/BaseLayout.astro";
+import BackgroundCar from "../components/BackgroundCar.astro";
+import { garage } from "../data/garage";
+import "../styles/car.css";
+const date = (d: string) =>
+  new Date(d).toLocaleDateString("en-US", { year: "numeric", month: "long", timeZone: "UTC" });
+---
+
+<BaseLayout
+  title="The garage, Harry Yu"
+  description="Repairs and reversible upgrades to a 1983 Porsche 944."
+>
+  <div class="garage wrap">
+    <h1>The garage</h1>
+    <p class="garage-intro">I keep one very stubborn 1983 Porsche 944 running. Click a headlight.</p>
+    <div class="garage-gap"></div>
+    <ul class="rows">
+      {garage.map((e) => (
+        <li>
+          <div>
+            <h2 style="font-size:1.3rem;line-height:1.25">{e.title}</h2>
+            <p class="soft">{date(e.date)}, {e.mileage.toLocaleString("en-US")} miles{e.status === "in progress" && ", in progress"}</p>
+          </div>
+          <div class="stack" style="gap:8px">
+            <p>{e.summary}</p>
+            <p class="soft">Parts: {e.parts.join(", ")}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <BackgroundCar slot="overlay" />
+</BaseLayout>
