@@ -3,6 +3,7 @@ import { Picture } from "astro:assets";
 import BaseLayout from "../components/BaseLayout.astro";
 import Hero from "../components/Hero.astro";
 import NudgeDemo from "../components/NudgeDemo.astro";
+import NameBars from "../components/NameBars.astro";
 import HorsePad from "../components/HorsePad.astro";
 import Timeline from "../components/Timeline.astro";
 import { experience, education, skills } from "../data/resume";
@@ -64,8 +65,8 @@ import lamps from "../assets/lamps.png";
             and C# for VR, custom controllers and DDR dance pads.
           </p>
           <p>
-            One was a horse you walk with a dance pad, made with my team. This is a small browser
-            version I built for this page.
+            In one, two players share a horse costume and drive its four legs on a dance pad. I made it
+            with my team. This is a smaller one for your arrow keys.
           </p>
         </div>
         <HorsePad />
@@ -85,7 +86,14 @@ import lamps from "../assets/lamps.png";
       </article>
       <article class="tile">
         <h3>Keyboard computer</h3>
-        <p>A full PC built under an ergonomic mechanical keyboard. It holds Chinese design patent CN306847318S.</p>
+        <p>A mechanical keyboard with a laptop motherboard mounted underneath. It holds Chinese design patent CN306847318S.</p>
+      </article>
+      <article class="tile">
+        <h3>Crop cameras</h3>
+        <p>
+          Two of us turned old laptop cameras into a grid that filmed crops growing, with a QR code for
+          shoppers. It won Best Marketing at DeisHacks.
+        </p>
       </article>
       <article class="tile">
         <h3>Pebble voice assistant</h3>
@@ -95,6 +103,41 @@ import lamps from "../assets/lamps.png";
         <h3>Self-hosted AI agents</h3>
         <p>An agent stack on my own server. I maintain patches to its Python gateway across every upstream update.</p>
       </article>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="true-h">
+    <h2 id="true-h">Also true</h2>
+    <div class="also-true">
+      <NameBars />
+      <ul>
+        <li>
+          <h3>I perform crosstalk</h3>
+          <p>
+            It’s Chinese two-person stand-up. I joined a university club, performed at several other
+            universities, and have played the funny man. A joke that leaves your partner nowhere to go is
+            a bad joke.
+          </p>
+        </li>
+        <li>
+          <h3>“Tin Man” sold my SUV</h3>
+          <p>
+            The drive home from an eclipse took eight hours instead of four. At 2 am, with a friend asleep
+            in the back, that song came on. A few months later I had a two-seat Honda S2000.
+          </p>
+        </li>
+        <li>
+          <h3>My favorite teacher is a man in a pot</h3>
+          <p>
+            Getting Over It shaped how I think about design more than any other game. It has no boosts and
+            no loot boxes, and it respects the player.
+          </p>
+        </li>
+        <li>
+          <h3>4,000 hours of Counter-Strike</h3>
+          <p>I also set up my own surf server, with a timer.</p>
+        </li>
+      </ul>
     </div>
   </section>
 

@@ -9,8 +9,8 @@ export default function HeroField() {
       spacing={46}
       lineHeight={20}
       lineWidth={2}
-      lineColor="#4d7a67"
-      accentColor="#ff85e1"
+      lineColor="#6b6052"
+      accentColor="#f59a2f"
       radius={230}
       fade={0.35}
       stretch={0.5}

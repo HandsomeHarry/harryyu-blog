@@ -1,5 +1,5 @@
 ---
-// A horse on a dance pad, one arrow per leg. The rules are in src/lib/horse.ts.
+// Two people in a horse costume on a dance pad, one arrow per leg. The rules are in src/lib/horse.ts.
 const pads = [
   { leg: "backLeft", arrow: "←", name: "Back left" },
   { leg: "frontLeft", arrow: "↑", name: "Front left" },
@@ -10,32 +10,38 @@ const pads = [
 
 <div class="horse" data-horse>
   <svg viewBox="0 0 440 236" aria-hidden="true">
+    <path class="ground-fill" d="M0 214h440v22H0z" />
+    <path class="ground" data-ground d="M-80 224H520" />
     <g data-half="back">
-      <g data-leg="backRight" class="leg far" transform="translate(120 138)"><g><path d="M0 0v40" /><g><path d="M0 40v36h11" /></g></g></g>
-      <path class="hide" d="M206 92C166 84 124 82 102 100c-18 16-14 46 8 50 36 6 66 2 96 0Z" />
-      <path d="M98 104c-22 4-32 26-28 54M96 110c-14 8-20 24-16 44" />
-      <g data-leg="backLeft" class="leg" transform="translate(132 142)"><g><path d="M0 0v38" /><g><path d="M0 38v36h11" /></g></g></g>
+      <g data-leg="backRight" class="leg far" transform="translate(118 136)"><g><path d="M0 0v38" /><g><path d="M0 38v28" /><path class="shoe" d="M0 73h13" /></g></g></g>
+      <g class="person"><path d="M176 120h52" /><circle cx="230" cy="112" r="17" /><path class="hair" d="M213 110a17 17 0 0 1 33-5c-9 5-20 1-24 0-3 0-6 2-9 5Z" /></g>
+      <path class="tail" d="M99 102c-24 4-36 30-30 62 14-8 20-26 34-40Z" />
+      <path class="coat" d="M206 92C166 84 124 82 102 100c-18 16-14 46 8 50 36 6 66 2 96 0Z" />
+      <path class="shade" d="M96 128c2 12 6 20 14 22 36 6 66 2 96 0v-14c-40 6-80 6-110-8Z" />
+      <path class="patch" d="m140 98 26 2-3 22-25-3Z" />
+      <g data-leg="backLeft" class="leg" transform="translate(134 140)"><g><path d="M0 0v38" /><g><path d="M0 38v28" /><path class="shoe" d="M0 73h13" /></g></g></g>
     </g>
     <g data-half="front">
-      <g data-leg="frontRight" class="leg far" transform="translate(250 138)"><g><path d="M0 0v40" /><g><path d="M0 40v36h11" /></g></g></g>
-      <path class="hide" d="M206 92c20 2 40 0 56-8l30-44c6-10 18-14 30-10l32 22c6 6 2 16-6 16l-28-2-14 44c-4 30-24 42-50 42-18 0-34-2-50-2Z" />
-      <path d="m304 30-2-16 14 14M288 44l-12-4M278 58l-12-3M269 72l-12-2" />
-      <circle cx="322" cy="44" r="3" />
-      <g data-leg="frontLeft" class="leg" transform="translate(262 142)"><g><path d="M0 0v38" /><g><path d="M0 38v36h11" /></g></g></g>
+      <g data-leg="frontRight" class="leg far" transform="translate(248 136)"><g><path d="M0 0v38" /><g><path d="M0 38v28" /><path class="shoe" d="M0 73h13" /></g></g></g>
+      <path class="tail" d="m300 30-14 6-34 50 18 4 36-44Z" />
+      <path class="coat" d="M206 92c20 2 40 0 56-8l30-44c6-10 18-14 30-10l32 22c6 6 2 16-6 16l-28-2-14 44c-4 30-24 42-50 42-18 0-34-2-50-2Z" />
+      <path class="shade" d="M206 136v14c16 0 32 2 50 2 26 0 46-12 50-42-14 22-50 32-100 26Z" />
+      <path class="coat" d="m304 32-2-20 18 18Z" />
+      <circle class="eye" cx="322" cy="45" r="4.5" />
+      <g data-leg="frontLeft" class="leg" transform="translate(264 140)"><g><path d="M0 0v38" /><g><path d="M0 38v28" /><path class="shoe" d="M0 73h13" /></g></g></g>
     </g>
-    <path class="ground" data-ground d="M-80 224H520" />
   </svg>
   <div class="horse-controls">
     <button type="button" class="horse-start" data-start>Walk the horse</button>
     <div class="pads" role="group" aria-label="Dance pad">
       {pads.map((p) => <button type="button" data-pad={p.leg} aria-label={`${p.name} leg`} disabled>{p.arrow}</button>)}
     </div>
-    <p data-status role="status">Each arrow is one leg. Good luck.</p>
+    <p data-status role="status">Each arrow is one leg.</p>
   </div>
 </div>
 
 <script>
-  import { FINISH, LEGS, MAX_CLASHES, isSplit, newHorse, stepHorse, type Leg } from "../lib/horse";
+  import { FINISH, LEGS, MAX_TRIPS, isSplit, newHorse, stepHorse, type Leg } from "../lib/horse";
 
   const KEYS: Record<string, Leg> = { ArrowLeft: "backLeft", ArrowUp: "frontLeft", ArrowDown: "backRight", ArrowRight: "frontRight" };
 
@@ -82,29 +88,29 @@ const pads = [
     function tick(now: number) {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      const before = horse.clashes;
+      const before = horse.trips;
       horse = stepHorse(horse, held, dt);
       if (isSplit(horse)) gap = Math.min(1, gap + dt * 3);
-      if (horse.clashes > before) {
+      if (horse.trips > before) {
         status.textContent = isSplit(horse)
-          ? "That was one clash too many. You have two animals now. Keep walking."
-          : `The legs clashed, ${horse.clashes} of ${MAX_CLASHES}. On each side, lift the front leg first.`;
+          ? "The costume came apart. Nobody has said anything, so keep walking."
+          : horse.trips === MAX_TRIPS - 1 ? "Another trip. The stitching is going. Slow is fine." : "The horse tripped. Lift the front leg first, or slow down.";
       }
       draw();
       if (horse.distance >= FINISH) {
-        return stop(isSplit(horse) ? `${FINISH} meters. Both halves finished.` : `${FINISH} meters, and still one horse.`);
+        return stop(isSplit(horse) ? "Both halves made it. The commentators still think it’s a horse." : "You made it. The commentators think it’s a real horse.");
       }
       frame = requestAnimationFrame(tick);
     }
 
     start.addEventListener("click", () => {
-      if (playing) return stop("The horse is resting.");
+      if (playing) return stop("The horse is having a rest.");
       horse = newHorse();
       gap = 0;
       playing = true;
       for (const p of pads) p.disabled = false;
       start.textContent = "Stop";
-      status.textContent = `Hold an arrow to lift a leg, let go to push. Walk ${FINISH} meters.`;
+      status.textContent = "Hold an arrow to lift a leg, let go to push. Going slow is always safe.";
       last = performance.now();
       frame = requestAnimationFrame(tick);
     });
@@ -120,7 +126,7 @@ const pads = [
     }
     addEventListener("keydown", (e) => {
       if (!playing) return;
-      if (e.key === "Escape") return stop("The horse is resting.");
+      if (e.key === "Escape") return stop("The horse is having a rest.");
       if (!KEYS[e.key]) return;
       e.preventDefault();
       hold(KEYS[e.key], true);

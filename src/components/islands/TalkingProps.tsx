@@ -1,6 +1,4 @@
-import { ThinkingOrb, type OrbState } from "thinking-orbs";
-import { useEffect, useRef, useState } from "react";
-import { VoiceBeam } from "voice-glow";
+import { useEffect, useState } from "react";
 
 const PROPS = [
   { name: "Plant", line: "I watered it yesterday... or did I?" },
@@ -8,18 +6,19 @@ const PROPS = [
   { name: "Snacks", line: "Mmm... snacks." },
   { name: "Headphones", line: "Music... I wonder if that new album is released?" },
 ];
-const STEPS: { orb: OrbState; label: string; ms: number }[] = [
-  { orb: "searching", label: "Gathering context", ms: 900 },
-  { orb: "composing", label: "Writing a line", ms: 1100 },
-  { orb: "connecting", label: "Synthesizing speech", ms: 800 },
+const STEPS = [
+  { label: "Context", ms: 900 },
+  { label: "Line", ms: 1100 },
+  { label: "Speech", ms: 800 },
 ];
+const BARS = 24;
 
 /** Walks through the prop pipeline with lines from the game. No model is called. */
 export default function TalkingProps() {
   const [prop, setProp] = useState<number | null>(null);
   const [step, setStep] = useState(-1);
   const [typed, setTyped] = useState("");
-  const level = useRef(0);
+  const [level, setLevel] = useState(0);
   const speaking = step === STEPS.length;
 
   useEffect(() => {
@@ -33,24 +32,19 @@ export default function TalkingProps() {
     const id = setInterval(() => {
       n++;
       setTyped(line.slice(0, n));
-      level.current = /[a-z]/i.test(line[n - 1] ?? "") ? 0.45 + Math.random() * 0.5 : 0.08;
-      if (n >= line.length) {
-        clearInterval(id);
-        level.current = 0;
-      }
+      const done = n >= line.length;
+      setLevel(done ? 0 : /[a-z]/i.test(line[n - 1]) ? 0.4 + Math.random() * 0.6 : 0.08);
+      if (done) clearInterval(id);
     }, 55);
-    return () => {
-      clearInterval(id);
-      level.current = 0;
-    };
+    return () => clearInterval(id);
   }, [prop, step]);
 
   const approach = (i: number) => {
     setProp(i);
     setTyped("");
+    setLevel(0);
     setStep(0);
   };
-  const line = prop === null ? "" : PROPS[prop].line;
 
   return (
     <div className="props">
@@ -61,18 +55,18 @@ export default function TalkingProps() {
           </button>
         ))}
       </div>
-      <VoiceBeam level={() => level.current} idle={0} theme="dark" reach={1.5}>
-        <div className="props-stage">
-          {!speaking && (
-            <>
-              <ThinkingOrb state={step < 0 ? "breathing" : STEPS[step].orb} size={64} theme="dark" aria-hidden="true" />
-              <p>{step < 0 ? "Walk up to something." : STEPS[step].label}</p>
-            </>
-          )}
-          {speaking && <p className="props-line" aria-hidden="true">{typed}</p>}
-          <p className="sr-only" role="status">{speaking ? `${PROPS[prop!].name} says: ${line}` : ""}</p>
+      <div className="props-stage">
+        <ol className="lamps" aria-hidden="true">
+          {STEPS.map((s, i) => (
+            <li key={s.label} className={step === i ? "is-lit" : ""}>{s.label}</li>
+          ))}
+        </ol>
+        <p className="props-line" aria-hidden="true">{speaking ? typed : prop === null ? "Walk up to something." : ""}</p>
+        <div className="meter" aria-hidden="true">
+          {Array.from({ length: BARS }, (_, i) => <span key={i} className={i < level * BARS ? "is-lit" : ""} />)}
         </div>
-      </VoiceBeam>
+        <p className="sr-only" role="status">{speaking ? `${PROPS[prop!].name} says: ${PROPS[prop!].line}` : ""}</p>
+      </div>
     </div>
   );
 }

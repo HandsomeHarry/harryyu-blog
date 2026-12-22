@@ -29,8 +29,9 @@ Vercel builds and deploys the site from the default branch.
 
 ## Design rules
 
-- Pink (`--pull`) only marks something that is pulling at your attention.
-- Blackboard green marks anything playable, and the system diagrams.
+- Amber (`--pull`) only marks something lit, or pulling at your attention.
+- Headlines are Jost, text is Atkinson Hyperlegible. Colors stay warm and low in saturation.
+- No glows, no scores, no percentages.
 - Demos start only when the visitor asks.
 - Placeholder copy does not ship. Leave a section out until it has real content.
 - Use captured screenshots of the game, not AI-enhanced versions.

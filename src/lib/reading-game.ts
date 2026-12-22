@@ -15,11 +15,8 @@ export function initReadingGame(board: HTMLElement) {
   let playing = false;
   let frame = 0;
   let last = 0;
-  let began = 0;
   let index = 0;
   let dwell = 0;
-  let onWord = false;
-  let slips = 0;
   let thought = -1;
   let thoughtAge = 0;
   let pointer: Point = { x: 0, y: 0 };
@@ -57,8 +54,7 @@ export function initReadingGame(board: HTMLElement) {
 
   function begin() {
     playing = true;
-    index = dwell = slips = 0;
-    onWord = false;
+    index = dwell = 0;
     offset = { x: 0, y: 0 };
     const first = local(words[0]);
     pointer = { x: first.left - 24, y: first.bottom + 40 };
@@ -71,7 +67,7 @@ export function initReadingGame(board: HTMLElement) {
     start.textContent = "Stop";
     status.textContent = "Hold the cursor on the underlined word until it fills. Arrow keys work too.";
     if (pullBox.checked) nextThought();
-    began = last = performance.now();
+    last = performance.now();
     frame = requestAnimationFrame(tick);
   }
 
@@ -86,13 +82,9 @@ export function initReadingGame(board: HTMLElement) {
     status.textContent = message;
   }
 
-  function finish(now: number) {
-    const seconds = Math.round((now - began) / 1000);
-    end(
-      pullBox.checked
-        ? `You read ${words.length} words in ${seconds} seconds and lost your place ${slips} ${slips === 1 ? "time" : "times"}. Now try it with the pull off.`
-        : `${seconds} seconds with nothing pulling at you.`
-    );
+  // No time and no count of slips: Harry's projects do not keep score.
+  function finish() {
+    end(pullBox.checked ? `That was ${words.length} words. Try them again with the pull off.` : "The same words, with nothing pulling at you.");
   }
 
   function tick(now: number) {
@@ -128,8 +120,6 @@ export function initReadingGame(board: HTMLElement) {
     const inside =
       cursor.x > w.left - REACH && cursor.x < w.right + REACH &&
       cursor.y > w.top - REACH && cursor.y < w.bottom + REACH;
-    if (onWord && !inside) slips++;
-    onWord = inside;
     dwell = Math.max(0, dwell + (inside ? dt : -dt * 0.5));
     words[index].style.setProperty("--read", String(Math.min(1, dwell / DWELL)));
 
@@ -138,8 +128,7 @@ export function initReadingGame(board: HTMLElement) {
       words[index].classList.add("is-read");
       index++;
       dwell = 0;
-      onWord = false;
-      if (index === words.length) return finish(now);
+        if (index === words.length) return finish();
       words[index].classList.add("is-current");
     }
     frame = requestAnimationFrame(tick);
