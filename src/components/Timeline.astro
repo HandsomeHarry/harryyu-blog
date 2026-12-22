@@ -1,0 +1,33 @@
+---
+// The scroll-drawn timeline from Aceternity UI, written here in plain CSS and a
+// few lines of script. Without JavaScript the line is simply complete.
+import type { Entry } from "../data/resume";
+interface Props { entries: Entry[] }
+const { entries } = Astro.props;
+---
+
+<ol class="timeline" data-timeline>
+  {entries.map((e) => (
+    <li>
+      <div class="timeline-head">
+        <h3>{e.org}</h3>
+        <p>{e.role}</p>
+        <p class="soft">{e.dates}</p>
+      </div>
+      <ul>{e.points.map((p) => <li>{p}</li>)}</ul>
+    </li>
+  ))}
+</ol>
+
+<script>
+  for (const el of document.querySelectorAll<HTMLElement>("[data-timeline]")) {
+    const draw = () => {
+      const box = el.getBoundingClientRect();
+      const reached = (innerHeight * 0.6 - box.top) / box.height;
+      el.style.setProperty("--drawn", String(Math.min(1, Math.max(0, reached))));
+    };
+    addEventListener("scroll", draw, { passive: true });
+    addEventListener("resize", draw);
+    draw();
+  }
+</script>

@@ -6,8 +6,10 @@ interface Props {
   title: string;
   description: string;
   noindex?: boolean;
+  /** The page opens on the board, so the header sits on green. */
+  onBoard?: boolean;
 }
-const { title, description, noindex = false } = Astro.props;
+const { title, description, noindex = false, onBoard = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const card = new URL("/social-card.jpg", Astro.site);
 ---
@@ -27,7 +29,7 @@ const card = new URL("/social-card.jpg", Astro.site);
     <meta property="og:image" content={card} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="A chalkboard reading: Being told about someone's experience produces agreement. Being placed inside it produces recognition." />
+    <meta property="og:image:alt" content="A chalkboard reading: I make games and software for minds that work differently." />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script is:inline>
@@ -42,7 +44,7 @@ const card = new URL("/social-card.jpg", Astro.site);
   <body>
     <a class="skip" href="#main">Skip to content</a>
 
-    <header class="masthead wrap">
+    <header class:list={["masthead", { "on-board": onBoard }]}><div class="wrap">
       <a class="wordmark" href="/">Harry Yu <span lang="zh">于士一</span></a>
       <nav aria-label="Site">
         <a href="/#work">Work</a>
@@ -50,11 +52,11 @@ const card = new URL("/social-card.jpg", Astro.site);
         <a href="/garage">Garage</a>
         <button class="lights" type="button" data-lights aria-pressed="false">Dark mode</button>
       </nav>
-    </header>
+    </div></header>
 
     <main id="main"><slot /></main>
 
-    <footer class="footer wrap">
+    <footer class="footer"><div class="wrap">
       <p class="footer-line">Hiring for game design or software? I’d like to hear about it.</p>
       <p class="links">
         <a href="mailto:harryyu2002@gmail.com">harryyu2002@gmail.com</a>
@@ -62,7 +64,7 @@ const card = new URL("/social-card.jpg", Astro.site);
         <a href="/HarryYu_Resume_Game.pdf">Game résumé (PDF)</a>
         <a href="/HarryYu_Resume_Software.pdf">Software résumé (PDF)</a>
       </p>
-    </footer>
+    </div></footer>
 
     <slot name="overlay" />
 
@@ -74,8 +76,17 @@ const card = new URL("/social-card.jpg", Astro.site);
       const lights = initHeadlights();
       const button = document.querySelector<HTMLButtonElement>("[data-lights]")!;
       const sync = () => button.setAttribute("aria-pressed", String(lights.currentTheme() === "night"));
-      button.addEventListener("click", () =>
-        lights.setTheme(lights.currentTheme() === "night" ? "day" : "night"));
+      // The wipe is Animate UI's ThemeToggler effect, without React.
+      button.addEventListener("click", () => {
+        const flip = () => lights.setTheme(lights.currentTheme() === "night" ? "day" : "night");
+        if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return flip();
+        document.startViewTransition(flip).ready.then(() =>
+          document.documentElement.animate(
+            { clipPath: ["inset(0 0 100% 0)", "inset(0 0 0 0)"] },
+            { duration: 600, easing: "ease-in-out", pseudoElement: "::view-transition-new(root)" }
+          )
+        );
+      });
       new MutationObserver(sync).observe(document.documentElement, { attributeFilter: ["data-theme"] });
       matchMedia("(prefers-color-scheme: dark)").addEventListener("change", sync);
       sync();

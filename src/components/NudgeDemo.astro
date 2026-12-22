@@ -1,10 +1,11 @@
 ---
 // The Companion Cube nudge, rebuilt for the browser: saving is one click,
 // snoozing takes a three-second hold.
+import Beam from "./islands/Beam";
 ---
 
-<div class="nudge" data-nudge>
-  <div class="nudge-card">
+<Beam client:visible>
+  <div class="nudge-card" data-nudge>
     <p data-nudge-lead>You were watching</p>
     <p class="nudge-title" data-nudge-title>“Keyboard review videos”</p>
     <p data-nudge-body>Save that to the Vault and keep working on “History essay”?</p>
@@ -14,7 +15,7 @@
     </div>
     <button type="button" class="again" data-again hidden>Drift again</button>
   </div>
-</div>
+</Beam>
 
 <script>
   const HOLD = 3000;

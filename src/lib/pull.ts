@@ -8,7 +8,7 @@ export const PULL_SPEED = 175; // px per second toward the distraction
 export const MAX_OFFSET = 130; // the furthest the cursor can stray from the pointer
 const RECOVERY = 0.35; // fraction of the offset that relaxes per second
 
-export function stepOffset(offset: Point, cursor: Point, target: Point | null, dt: number): Point {
+export function stepOffset(offset: Point, cursor: Point, target: Point | null, dt: number, limit = MAX_OFFSET): Point {
   const relax = Math.exp(-(target ? RECOVERY : 6) * dt);
   let x = offset.x * relax;
   let y = offset.y * relax;
@@ -23,7 +23,7 @@ export function stepOffset(offset: Point, cursor: Point, target: Point | null, d
     }
   }
   const length = Math.hypot(x, y);
-  return length > MAX_OFFSET
-    ? { x: (x / length) * MAX_OFFSET, y: (y / length) * MAX_OFFSET }
+  return length > limit
+    ? { x: (x / length) * limit, y: (y / length) * limit }
     : { x, y };
 }

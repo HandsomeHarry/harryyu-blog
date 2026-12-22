@@ -1,7 +1,7 @@
 # harryyu.dev
 
 Harry Yu's portfolio, aimed at game design and software engineering roles. Static Astro site with no
-tracking, no third-party requests and no client framework. Every page reads fully without JavaScript.
+tracking and no third-party requests. React loads only for the interactive pieces. Every page reads fully without JavaScript.
 
 ```bash
 npm install
@@ -21,7 +21,8 @@ Vercel builds and deploys the site from the default branch.
 | Experience, awards, education, skills | `src/data/resume.ts` (keep in step with `public/HarryYu_Resume_*.pdf`) |
 | Garage log | `src/data/garage.ts` |
 | Colors, type and layout | `src/styles/global.css` |
-| The reading minigame | `src/components/ReadingGame.astro`, `src/lib/reading-game.ts`, physics in `src/lib/pull.ts` |
+| Interactive pieces (React) | `src/components/islands/`, library components in `src/components/lib/`, sources and licenses in `CREDITS.md` |
+| The reading minigame | `src/components/Hero.astro` (homepage headline), `src/components/ReadingGame.astro`, `src/lib/reading-game.ts`, physics in `src/lib/pull.ts` |
 | The nudge demo | `src/components/NudgeDemo.astro` |
 | The 944 | `src/components/BackgroundCar.astro`, `src/lib/headlights.ts`, `src/lib/rain.ts`, `src/styles/car.css` |
 

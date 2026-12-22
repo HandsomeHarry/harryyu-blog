@@ -21,3 +21,9 @@ test("with nothing pulling, the cursor returns to the pointer", () => {
   for (let i = 0; i < 60; i++) o = stepOffset(o, o, null, 1 / 60);
   assert.ok(Math.hypot(o.x, o.y) < 1);
 });
+
+test("a smaller board can lower the limit", () => {
+  let o = zero;
+  for (let i = 0; i < 1000; i++) o = stepOffset(o, o, { x: 5000, y: 0 }, 0.05, 39);
+  assert.ok(Math.hypot(o.x, o.y) <= 39 + 1e-6);
+});
