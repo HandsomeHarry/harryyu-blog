@@ -1,0 +1,133 @@
+---
+// A horse on a dance pad, one arrow per leg. The rules are in src/lib/horse.ts.
+const pads = [
+  { leg: "backLeft", arrow: "←", name: "Back left" },
+  { leg: "frontLeft", arrow: "↑", name: "Front left" },
+  { leg: "backRight", arrow: "↓", name: "Back right" },
+  { leg: "frontRight", arrow: "→", name: "Front right" },
+];
+---
+
+<div class="horse" data-horse>
+  <svg viewBox="0 0 440 236" aria-hidden="true">
+    <g data-half="back">
+      <g data-leg="backRight" class="leg far" transform="translate(120 138)"><g><path d="M0 0v40" /><g><path d="M0 40v36h11" /></g></g></g>
+      <path class="hide" d="M206 92C166 84 124 82 102 100c-18 16-14 46 8 50 36 6 66 2 96 0Z" />
+      <path d="M98 104c-22 4-32 26-28 54M96 110c-14 8-20 24-16 44" />
+      <g data-leg="backLeft" class="leg" transform="translate(132 142)"><g><path d="M0 0v38" /><g><path d="M0 38v36h11" /></g></g></g>
+    </g>
+    <g data-half="front">
+      <g data-leg="frontRight" class="leg far" transform="translate(250 138)"><g><path d="M0 0v40" /><g><path d="M0 40v36h11" /></g></g></g>
+      <path class="hide" d="M206 92c20 2 40 0 56-8l30-44c6-10 18-14 30-10l32 22c6 6 2 16-6 16l-28-2-14 44c-4 30-24 42-50 42-18 0-34-2-50-2Z" />
+      <path d="m304 30-2-16 14 14M288 44l-12-4M278 58l-12-3M269 72l-12-2" />
+      <circle cx="322" cy="44" r="3" />
+      <g data-leg="frontLeft" class="leg" transform="translate(262 142)"><g><path d="M0 0v38" /><g><path d="M0 38v36h11" /></g></g></g>
+    </g>
+    <path class="ground" data-ground d="M-80 224H520" />
+  </svg>
+  <div class="horse-controls">
+    <button type="button" class="horse-start" data-start>Walk the horse</button>
+    <div class="pads" role="group" aria-label="Dance pad">
+      {pads.map((p) => <button type="button" data-pad={p.leg} aria-label={`${p.name} leg`} disabled>{p.arrow}</button>)}
+    </div>
+    <p data-status role="status">Each arrow is one leg. Good luck.</p>
+  </div>
+</div>
+
+<script>
+  import { FINISH, LEGS, MAX_CLASHES, isSplit, newHorse, stepHorse, type Leg } from "../lib/horse";
+
+  const KEYS: Record<string, Leg> = { ArrowLeft: "backLeft", ArrowUp: "frontLeft", ArrowDown: "backRight", ArrowRight: "frontRight" };
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-horse]")) {
+    const start = root.querySelector<HTMLButtonElement>("[data-start]")!;
+    const status = root.querySelector<HTMLElement>("[data-status]")!;
+    const ground = root.querySelector<SVGElement>("[data-ground]")!;
+    const pads = [...root.querySelectorAll<HTMLButtonElement>("[data-pad]")];
+    const half = (name: string) => root.querySelector<SVGElement>(`[data-half="${name}"]`)!;
+    const held = new Set<Leg>();
+    let horse = newHorse();
+    let playing = false;
+    let frame = 0;
+    let last = 0;
+    let gap = 0;
+
+    function draw() {
+      for (const leg of LEGS) {
+        const thigh = root.querySelector<SVGElement>(`[data-leg="${leg}"] > g`)!;
+        thigh.setAttribute("transform", `rotate(${-30 * horse.legs[leg]})`);
+        thigh.querySelector("g")!.setAttribute("transform", `rotate(${held.has(leg) ? 34 : 0} 0 39)`);
+      }
+      half("back").setAttribute("transform", `translate(${-gap * 26} ${gap * 3}) rotate(${gap * -7} 130 220)`);
+      half("front").setAttribute("transform", `translate(${gap * 40} ${gap * 3}) rotate(${gap * 7} 260 220)`);
+      ground.setAttribute("stroke-dashoffset", String(horse.distance * 70));
+    }
+
+    function hold(leg: Leg, on: boolean) {
+      if (on && playing) held.add(leg);
+      else held.delete(leg);
+      root.querySelector(`[data-pad="${leg}"]`)!.classList.toggle("is-down", held.has(leg));
+    }
+
+    function stop(message: string) {
+      playing = false;
+      cancelAnimationFrame(frame);
+      for (const leg of LEGS) hold(leg, false);
+      for (const p of pads) p.disabled = true;
+      start.textContent = "Walk again";
+      status.textContent = message;
+      draw();
+    }
+
+    function tick(now: number) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const before = horse.clashes;
+      horse = stepHorse(horse, held, dt);
+      if (isSplit(horse)) gap = Math.min(1, gap + dt * 3);
+      if (horse.clashes > before) {
+        status.textContent = isSplit(horse)
+          ? "That was one clash too many. You have two animals now. Keep walking."
+          : `The legs clashed, ${horse.clashes} of ${MAX_CLASHES}. On each side, lift the front leg first.`;
+      }
+      draw();
+      if (horse.distance >= FINISH) {
+        return stop(isSplit(horse) ? `${FINISH} meters. Both halves finished.` : `${FINISH} meters, and still one horse.`);
+      }
+      frame = requestAnimationFrame(tick);
+    }
+
+    start.addEventListener("click", () => {
+      if (playing) return stop("The horse is resting.");
+      horse = newHorse();
+      gap = 0;
+      playing = true;
+      for (const p of pads) p.disabled = false;
+      start.textContent = "Stop";
+      status.textContent = `Hold an arrow to lift a leg, let go to push. Walk ${FINISH} meters.`;
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    });
+
+    for (const p of pads) {
+      const leg = p.dataset.pad as Leg;
+      p.addEventListener("pointerdown", (e) => {
+        p.setPointerCapture(e.pointerId);
+        hold(leg, true);
+      });
+      for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) p.addEventListener(type, () => hold(leg, false));
+      p.addEventListener("contextmenu", (e) => e.preventDefault());
+    }
+    addEventListener("keydown", (e) => {
+      if (!playing) return;
+      if (e.key === "Escape") return stop("The horse is resting.");
+      if (!KEYS[e.key]) return;
+      e.preventDefault();
+      hold(KEYS[e.key], true);
+    });
+    addEventListener("keyup", (e) => KEYS[e.key] && hold(KEYS[e.key], false));
+    addEventListener("blur", () => LEGS.forEach((leg) => hold(leg, false)));
+  }
+</script>
+
+<noscript><style is:inline>.horse-controls { display: none !important; }</style></noscript>

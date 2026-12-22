@@ -3,6 +3,7 @@ import { Picture } from "astro:assets";
 import BaseLayout from "../components/BaseLayout.astro";
 import Hero from "../components/Hero.astro";
 import NudgeDemo from "../components/NudgeDemo.astro";
+import HorsePad from "../components/HorsePad.astro";
 import Timeline from "../components/Timeline.astro";
 import { experience, education, skills } from "../data/resume";
 import boss from "../assets/adhd/boss.jpg";
@@ -56,11 +57,14 @@ import lamps from "../assets/lamps.png";
     <h2 id="also-h">Also built</h2>
     <div class="bento">
       <article class="tile tile-games">
-        <h3>Five team games at CMU</h3>
-        <p>
-          I was the programmer on every team, building gameplay, input and interaction in Unity
-          and C# for VR, custom controllers and DDR dance pads.
-        </p>
+        <div>
+          <h3>Five team games at CMU</h3>
+          <p>
+            I was the programmer on every team, building gameplay, input and interaction in Unity
+            and C# for VR, custom controllers and DDR dance pads.
+          </p>
+        </div>
+        <HorsePad />
       </article>
       <a class="tile tile-car" href="/garage">
         <Picture src={lamps} alt="" formats={["webp"]} widths={[480, 900]} sizes="(min-width: 900px) 40vw, 100vw" />
