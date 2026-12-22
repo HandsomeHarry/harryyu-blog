@@ -2,15 +2,28 @@
 // The headline is the reading minigame from ADHD Simulator. Until it starts,
 // and without JavaScript, it is just a headline.
 import HeroField from "./islands/HeroField";
-const headline = "I make games and software for minds that work differently.".split(" ");
-// Lines the props whisper in the game.
-const thoughts = ["Mmm... snacks.", "I watered it yesterday... or did I?", "Games... quick break?", "Or was it a test?"];
+import Thoughts from "./Thoughts.astro";
+import GameCursor from "./GameCursor.astro";
+// Linked parts change color now and then and jump to their section.
+const headline: { text: string; href?: string; hue?: string }[] = [
+  { text: "I make" },
+  { text: "games", href: "#work", hue: "#dd8f6c" },
+  { text: "and" },
+  { text: "software", href: "#software", hue: "#8fb7bd" },
+  { text: "for minds that" },
+  { text: "work differently.", href: "#also-true", hue: "#a9bd86" },
+];
 ---
 
 <section class="hero board" data-reading-game aria-label="Introduction and playable reading minigame">
   <div class="hero-field" aria-hidden="true"><HeroField client:idle /></div>
   <div class="wrap hero-inner">
-    <h1 class="passage">{headline.map((w) => <><span data-word>{w}</span>{" "}</>)}</h1>
+    <h1 class="passage">
+      {headline.map(({ text, href, hue }) => {
+        const words = text.split(" ").map((w, i) => <>{i > 0 && " "}<span data-word>{w}</span></>);
+        return <>{href ? <a href={href} data-hue draggable="false" style={`--from:${hue};--to:${hue}`}>{words}</a> : words}{" "}</>;
+      })}
+    </h1>
     <div class="hero-foot">
       <div class="hero-copy">
         <p>
@@ -31,13 +44,37 @@ const thoughts = ["Mmm... snacks.", "I watered it yesterday... or did I?", "Game
       </div>
     </div>
   </div>
-  <div class="thoughts" aria-hidden="true">{thoughts.map((t) => <span data-thought>{t}</span>)}</div>
-  <span class="cursor" data-cursor aria-hidden="true">
-    <svg viewBox="0 0 24 28" width="24" height="28"><path d="M2 2v20l5.5-5 3.6 8.4 4-1.8-3.6-8.1H19z" /></svg>
-  </span>
+  <Thoughts />
+  <GameCursor />
 </section>
 
 <script>
   import { initReadingGame } from "../lib/reading-game";
   document.querySelectorAll<HTMLElement>("[data-reading-game]").forEach(initReadingGame);
+
+  // Each linked part repaints itself on its own clock, never in a color another
+  // one is using. It holds still for a pointer, focus, a running game, or
+  // anyone who prefers less motion.
+  const HUES = ["#dd8f6c", "#8fb7bd", "#a9bd86", "#e6cf86", "#d9a3a8", "#b3a5cf"];
+  const links = [...document.querySelectorAll<HTMLElement>("[data-hue]")];
+  const hueOf = (el: HTMLElement) => el.style.getPropertyValue("--to");
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+
+  function repaint(link: HTMLElement) {
+    const taken = links.map(hueOf);
+    const free = HUES.filter((h) => !taken.includes(h));
+    link.style.setProperty("--from", hueOf(link));
+    link.style.setProperty("--to", free[Math.floor(Math.random() * free.length)]);
+    link.querySelectorAll("[data-word]").forEach((word, i) =>
+      word.animate({ backgroundPositionX: ["100%", "0%"] }, { duration: 700, delay: i * 140, easing: "ease-in-out", fill: "backwards" })
+    );
+  }
+  function schedule(link: HTMLElement) {
+    setTimeout(() => {
+      const busy = document.hidden || still.matches || link.matches(":hover, :focus-visible") || link.closest(".is-playing");
+      if (!busy) repaint(link);
+      schedule(link);
+    }, 3500 + Math.random() * 4500);
+  }
+  links.forEach(schedule);
 </script>

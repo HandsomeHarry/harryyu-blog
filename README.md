@@ -22,7 +22,7 @@ Vercel builds and deploys the site from the default branch.
 | Garage log | `src/data/garage.ts` |
 | Colors, type and layout | `src/styles/global.css` |
 | Interactive pieces (React) | `src/components/islands/`, library components in `src/components/lib/`, sources and licenses in `CREDITS.md` |
-| The reading minigame | `src/components/Hero.astro` (homepage headline), `src/components/ReadingGame.astro`, `src/lib/reading-game.ts`, physics in `src/lib/pull.ts` |
+| The reading minigame | `src/components/Hero.astro` (homepage headline), `src/components/ReadingGame.astro`, its props in `Thoughts.astro`, `src/lib/reading-game.ts`, physics in `src/lib/pull.ts` |
 | The dance-pad horse | `src/components/HorsePad.astro`, rules in `src/lib/horse.ts` |
 | The nudge demo | `src/components/NudgeDemo.astro` |
 | The 944 | `src/components/BackgroundCar.astro`, `src/lib/headlights.ts`, `src/lib/rain.ts`, `src/styles/car.css` |

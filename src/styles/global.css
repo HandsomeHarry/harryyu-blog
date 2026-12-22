@@ -55,6 +55,9 @@
   unicode-range: U+4E00, U+4E8E, U+58EB;
 }
 
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
 *, *::before, *::after { box-sizing: border-box; }
 
 body {
@@ -123,11 +126,29 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .hero-copy > p:first-child { max-width: 38ch; }
 .hero .board-controls { padding: 22px 24px 14px; background: var(--board-deep); border-radius: 2px; }
 .hero .board-controls [data-status] { min-height: 3.1em; }
-.hero .thoughts span { font-size: clamp(1.1rem, 1.7vw, 1.6rem); }
-.hero .thoughts span:nth-child(1) { left: auto; right: 7%; top: 44%; bottom: auto; }
-.hero .thoughts span:nth-child(2) { left: auto; right: 5%; top: 9%; bottom: auto; }
-.hero .thoughts span:nth-child(3) { left: 6%; top: 3%; bottom: auto; }
-.hero .thoughts span:nth-child(4) { left: auto; right: 12%; top: 64%; bottom: auto; }
+.hero .thought { --prop: clamp(110px, 11vw, 160px); }
+.hero .thought:nth-child(1) { right: 5%; top: 47%; }
+.hero .thought:nth-child(2) { right: 2.5%; top: 2%; bottom: auto; left: auto; }
+.hero .thought:nth-child(2) p { max-width: 8.6em; }
+.hero .thought:nth-child(3) { left: 38%; top: 53%; }
+.hero .thought:nth-child(4) { right: 22%; top: 54%; bottom: auto; }
+
+/* Linked words in the headline. New color wipes in from the left. */
+.hero [data-hue] { color: var(--to); text-decoration: none; }
+.hero:not(.is-playing) [data-hue] [data-word] {
+  padding: 0.16em 0.05em 0.22em 0;
+  margin: -0.16em -0.05em -0.22em 0;
+  color: transparent;
+  background: linear-gradient(90deg, var(--to) 50%, var(--from) 50%) 0 0 / 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  text-decoration: underline;
+  text-decoration-color: var(--to);
+  text-decoration-thickness: 0.035em;
+  text-underline-offset: 0.1em;
+  text-decoration-skip-ink: auto;
+}
+.hero:not(.is-playing) [data-hue]:is(:hover, :focus-visible) [data-word] { text-decoration-thickness: 0.085em; }
 
 /* ---------- The board ---------- */
 
@@ -145,7 +166,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .passage {
   margin-block: auto;
-  padding-block: 64px 88px;
+  padding-block: 120px 160px;
   font-size: clamp(1.7rem, 3vw, 2.7rem);
   font-weight: 500;
   line-height: 1.5;
@@ -162,20 +183,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background-size: calc(var(--read, 0) * 100%) 100%;
   background-image: linear-gradient(rgb(238 244 234 / 0.28), rgb(238 244 234 / 0.28));
 }
-.thoughts span {
-  position: absolute;
-  color: var(--pull);
-  font-size: 1.125rem;
-  font-weight: 600;
-  opacity: 0;
-  transform: scale(0.94);
-  transition: opacity 200ms, transform 200ms var(--ease);
-}
-.thoughts .is-loud { opacity: 1; transform: scale(1.12); }
-.thoughts span:nth-child(1) { right: 9%; top: 9%; }
-.thoughts span:nth-child(2) { left: 7%; bottom: 188px; }
-.thoughts span:nth-child(3) { left: 9%; top: 8%; }
-.thoughts span:nth-child(4) { right: 8%; bottom: 200px; }
+/* A prop pops up with its line. The tail points from the line to the prop. */
+.thought { --prop: 96px; position: absolute; z-index: 1; display: flex; align-items: center; gap: 18px; visibility: hidden; opacity: 0; transform: translateY(14px) scale(0.9); transform-origin: 100% 100%; transition: opacity 180ms, transform 260ms cubic-bezier(0.2, 1.4, 0.4, 1), visibility 0s 260ms; pointer-events: none; }
+.thought.is-loud { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+.thought svg { flex: none; width: var(--prop); height: var(--prop); overflow: visible; }
+.thought p { position: relative; max-width: 13em; padding: 10px 14px; background: var(--pull); color: #231f1a; font-size: 1.125rem; font-weight: 600; line-height: 1.25; text-wrap: balance; }
+.thought p::after { content: ""; position: absolute; left: 100%; top: calc(50% - 8px); border: 8px solid transparent; border-left-color: var(--pull); border-right: 0; }
+.thought.is-loud .wiggle { animation: wiggle 900ms ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes wiggle { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+.thought:nth-child(1) { right: 5%; top: 5%; }
+.thought:nth-child(2) { left: 5%; bottom: 192px; }
+.thought:nth-child(3) { left: 5%; top: 5%; }
+.thought:nth-child(4) { right: 5%; bottom: 192px; }
 
 .board-controls { display: grid; grid-template-columns: auto 1fr; gap: 12px 24px; align-items: center; }
 .board-controls [data-status] { grid-column: 1 / -1; min-height: 3.1em; color: var(--chalk-soft); font-size: 1rem; }
@@ -185,8 +204,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .board-controls input { width: 20px; height: 20px; accent-color: var(--pull); flex: none; }
 html:not(.js) .board-controls { display: none; }
 
-.cursor { position: absolute; left: 0; top: 0; display: none; pointer-events: none; }
-.cursor svg { display: block; fill: var(--chalk); stroke: #14110e; stroke-width: 1.5; }
+.cursor { position: absolute; z-index: 2; left: 0; top: 0; display: none; transform-origin: 0 0; filter: drop-shadow(calc(3px + var(--lift, 0) * 8px) calc(4px + var(--lift, 0) * 14px) 3px rgb(0 0 0 / 0.45)); pointer-events: none; }
+.cursor svg { display: block; overflow: visible; }
 .board.is-playing { cursor: none; touch-action: none; user-select: none; -webkit-user-select: none; }
 .board.is-playing .cursor { display: block; }
 .board.is-playing .board-controls { cursor: default; }
@@ -194,7 +213,7 @@ html:not(.js) .board-controls { display: none; }
 
 /* ---------- Home: work ---------- */
 
-.section { margin-top: clamp(80px, 11vw, 150px); }
+.section { margin-top: clamp(80px, 11vw, 150px); scroll-margin-top: 48px; }
 .section > h2, .pair h2 { font-size: clamp(2.25rem, 4.6vw, 4rem); letter-spacing: -0.03em; line-height: 1; margin-bottom: clamp(28px, 4vw, 56px); }
 .soft { color: var(--ink-soft); }
 
@@ -413,8 +432,13 @@ tbody th { font-size: 1.2rem; white-space: nowrap; }
   .case-head, .split, .pair, .also-true, .quotes, .hero-foot, .chapters { grid-template-columns: minmax(0, 1fr); }
   .board { min-height: 540px; }
   .hero-field { mask-image: linear-gradient(to bottom, #000 38%, transparent 54%); }
-  .hero .thoughts span:nth-child(1) { top: 48%; }
-  .hero .thoughts span:nth-child(4) { top: 56%; }
+  /* The introduction steps aside so the props have a stage. */
+  .hero-copy { transition: opacity 200ms; }
+  .hero.is-playing .hero-copy { opacity: 0; visibility: hidden; }
+  .hero .thought { --prop: 104px; }
+  .hero .thought:nth-child(n) { top: auto; bottom: 236px; }
+  .hero .thought:nth-child(odd) { left: 5%; right: auto; }
+  .hero .thought:nth-child(even) { right: 5%; left: auto; }
   .tile { grid-column: span 3; }
   .tile-games, .tile-car, .tile-perks { grid-column: span 6; }
   .chapters { margin-top: 24px; }
@@ -436,8 +460,11 @@ tbody th { font-size: 1.2rem; white-space: nowrap; }
   .board-controls { grid-template-columns: 1fr; }
   .board-controls [data-status], .hero .board-controls [data-status] { min-height: 4.7em; }
   .board-controls button { justify-self: start; }
-  .board:not(.hero) .thoughts span:nth-child(2) { bottom: 268px; }
-  .board:not(.hero) .thoughts span:nth-child(4) { bottom: 240px; }
+  .thought { gap: 14px; }
+  .thought p { max-width: 10.5em; font-size: 1rem; }
+  .hero .thought:nth-child(n) { bottom: 268px; }
+  .board:not(.hero) .thought { --prop: 80px; }
+  .board:not(.hero) .thought:nth-child(even) { bottom: 252px; }
   .timeline-head { position: static; }
   .panel-notes { font-size: 1.125rem; }
   .app-scene { padding-right: 0; padding-bottom: 32px; }
@@ -457,7 +484,8 @@ tbody th { font-size: 1.2rem; white-space: nowrap; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .thoughts span, .daydream img, .chapters-stage img, .tile-car img, .fuzzy button, .name-bars rect { transition: none; }
+  .thought, .daydream img, .chapters-stage img, .tile-car img, .fuzzy button, .name-bars rect { transition: none; }
   .daydream.is-staring img { transform: none; }
+  .thought.is-loud .wiggle { animation: none; }
   .timeline::after { transform: none; }
 }

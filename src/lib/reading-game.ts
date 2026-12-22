@@ -105,7 +105,7 @@ export function initReadingGame(board: HTMLElement) {
     let cursor = { x: pointer.x + offset.x, y: pointer.y + offset.y };
     let target: Point | null = null;
     if (thought >= 0) {
-      const t = local(thoughts[thought]);
+      const t = local(thoughts[thought].querySelector<HTMLElement>("[data-prop]") ?? thoughts[thought]);
       target = { x: (t.left + t.right) / 2, y: (t.top + t.bottom) / 2 };
       steer(target);
     }
@@ -114,7 +114,9 @@ export function initReadingGame(board: HTMLElement) {
     const limit = Math.min(MAX_OFFSET, board.clientWidth * 0.1);
     offset = stepOffset(offset, cursor, target, dt, limit);
     cursor = { x: pointer.x + offset.x, y: pointer.y + offset.y };
-    cursorEl.style.transform = `translate(${cursor.x}px, ${cursor.y}px)`;
+    // The harder it is dragged, the more the cursor leans and lifts.
+    cursorEl.style.transform = `translate(${cursor.x}px, ${cursor.y}px) rotate(${(offset.x / limit) * 16}deg)`;
+    cursorEl.style.setProperty("--lift", String(Math.hypot(offset.x, offset.y) / limit));
 
     const w = local(words[index]);
     const inside =
@@ -135,6 +137,11 @@ export function initReadingGame(board: HTMLElement) {
   }
 
   start.addEventListener("click", () => (playing ? end("Stopped. The words are still yours to read.") : begin()));
+
+  // The headline's links rest while the words are being read.
+  board.addEventListener("click", (e) => {
+    if (playing && (e.target as Element).closest(".passage a")) e.preventDefault();
+  });
 
   addEventListener("pointermove", (e) => {
     if (!playing) return;
