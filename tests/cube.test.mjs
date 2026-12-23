@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { decide, clock, SURE } from "../src/lib/cube.ts";
+import { nudge, clock, SURE } from "../src/lib/cube.ts";
 
-const nudges = (o) => decide({ minute: 150, kind: "drift", drifting: SURE, snoozedUntil: 0, ...o }).nudge;
+const nudges = (o) => nudge({ minute: 150, kind: "drift", drifting: SURE, snoozedUntil: 0, ...o });
 
 test("it waits until it is sure", () => {
   assert.equal(nudges({ drifting: SURE - 1 }), false);

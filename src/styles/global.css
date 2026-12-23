@@ -410,12 +410,11 @@ tbody th { font-size: 1.2rem; white-space: nowrap; }
 .pc-dock button:focus-visible { outline-offset: -3px; }
 .pc-dock button[aria-pressed="true"] { background: #3a332a; }
 .pc-dock svg { width: 30px; height: 30px; }
-.pc-mind { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: #3a332a; color: #ece4d6; }
-.pc-mind > div { padding: 14px 20px 18px; background: #14110e; }
-.pc-mind dt { display: flex; align-items: center; gap: 10px; color: #ab9f8e; font-size: 1rem; }
-.pc-mind > :last-child dt::before { content: ""; width: 22px; height: 10px; background: #3a332a; }
-.pc-mind .is-lit dt::before { background: var(--pull); }
-.pc-mind dd { min-height: 3em; font-weight: 600; line-height: 1.35; }
+.pc-cover { position: absolute; z-index: 8; inset: 0; display: grid; place-content: center; justify-items: center; gap: 24px; padding: 24px; background: rgb(0 0 0 / 0.5); backdrop-filter: blur(5px); color: #fff; text-align: center; animation: cover-in 900ms ease-out; }
+.pc-cover p { max-width: 24ch; font-size: clamp(1.6rem, 3vw, 2.25rem); font-weight: 700; line-height: 1.2; text-wrap: balance; }
+.pc-cover .btn { background: #14110e; border-color: #14110e; color: #f1eadb; --focus-ring: #fff; }
+@keyframes cover-in { from { opacity: 0; } }
+.pc-replay { margin-top: 14px; }
 .pc-note { margin-top: 14px; color: var(--ink-soft); max-width: 66ch; }
 
 /* ---------- Interactive pieces in the case studies ---------- */
@@ -550,14 +549,10 @@ tbody th { font-size: 1.2rem; white-space: nowrap; }
   .pc-sites button[aria-pressed="false"] span { display: none; }
   .pc-popup { right: 3%; bottom: 84px; }
   .pc-scene { flex: none; height: auto; aspect-ratio: 16 / 9; }
-  .pc-mind { grid-template-columns: minmax(0, 1fr); }
-  .pc-mind > div { padding-block: 10px; }
-  .pc-mind dd { min-height: 0; }
-  .pc-mind > :last-child dd { min-height: 2.7em; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pc-caret, .pc-popup, .pc-saved, .pc-sites button { animation: none; }
+  .pc-caret, .pc-popup, .pc-saved, .pc-sites button, .pc-cover { animation: none; }
   .pc-hand { transition: none; }
 }
 

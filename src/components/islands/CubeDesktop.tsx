@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { START, SURE, clock, decide, type Kind } from "../../lib/cube";
+import { START, SURE, clock, nudge, type Kind } from "../../lib/cube";
 
 const MINUTE = 1500; // real milliseconds per minute of the afternoon
 const HOLD = 3000;
@@ -26,8 +26,18 @@ const IDEA = "Keyboard Reviews";
 const GROUP = "Drift: Mechanical Keyboards";
 
 /** An afternoon at a PC with Companion Cube running. Type for a bit and the
-    afternoon wanders off by itself. Scripted rules, no model. */
+    afternoon wanders off by itself, once. Scripted rules, no model. */
 export default function CubeDesktop() {
+  const [plays, setPlays] = useState(0);
+  return (
+    <div className="pc">
+      <Afternoon key={plays} typesItself={plays > 0} />
+      <button type="button" className="btn pc-replay" onClick={() => setPlays(plays + 1)}>Replay</button>
+    </div>
+  );
+}
+
+function Afternoon({ typesItself }: { typesItself: boolean }) {
   const [app, setApp] = useState<App>("writer");
   const [minute, setMinute] = useState(START);
   const [started, setStarted] = useState(false);
@@ -46,13 +56,15 @@ export default function CubeDesktop() {
   const [view, setView] = useState<"history" | "vault">("history");
   const [holding, setHolding] = useState(false);
   const [visible, setVisible] = useState(false);
+  const [done, setDone] = useState(false); // the drift is saved, so the story is over
+  const [cover, setCover] = useState<"waiting" | "shown" | "closed">("waiting");
   const screen = useRef<HTMLDivElement>(null);
   const page = useRef<HTMLButtonElement>(null);
 
   const watching = tab === "research" ? RESEARCH : KEYBOARDS[video];
   const kind: Kind = app === "writer" ? "work" : app === "cube" ? "cube" : tab === "research" ? "research" : "drift";
   const activity = { writer: "History Essay", browser: watching, cube: "Companion Cube" }[app];
-  const decision = decide({ minute, kind, drifting, snoozedUntil });
+  const speakUp = !done && nudge({ minute, kind, drifting, snoozedUntil });
   const running = started && !popup && visible;
 
   // The afternoon waits when nobody is looking at it.
@@ -74,15 +86,17 @@ export default function CubeDesktop() {
     const id = setTimeout(() => {
       setMinute(minute + 1);
       setDrifting(kind === "drift" ? drifting + 1 : 0);
-      // One tab leads to the next. Once all are open, attention flips between them.
-      if (kind !== "drift") return;
+      // The research video leads to a keyboard one, and that leads to the next.
+      // Once all are open, attention flips between them.
+      if (kind === "research" && opened === 0 && !done) setTab("keyboards");
+      else if (kind !== "drift") return;
       if (opened < KEYBOARDS.length) {
         setOpened(opened + 1);
         setVideo(opened);
-      } else if (drifting + 1 !== SURE) setVideo((video + 1) % KEYBOARDS.length);
+      } else if (!done && drifting + 1 !== SURE) setVideo((video + 1) % KEYBOARDS.length);
     }, MINUTE);
     return () => clearTimeout(id);
-  }, [running, minute, kind, drifting, video, opened]);
+  }, [running, minute, kind, drifting, video, opened, done]);
 
   useEffect(() => {
     if (!started || kind === "cube") return;
@@ -94,11 +108,11 @@ export default function CubeDesktop() {
   }, [started, activity]);
 
   useEffect(() => {
-    if (running && decision.nudge) setPopup("nudge");
-  }, [running, decision.nudge]);
+    if (running && speakUp) setPopup("nudge");
+  }, [running, speakUp]);
 
   // After enough typing, the hand drifts to the videos on its own.
-  const wandering = running && app === "writer" && fresh >= RESTLESS;
+  const wandering = running && !done && app === "writer" && fresh >= RESTLESS;
   useEffect(() => {
     if (!wandering) return;
     const at = (el: Element) => {
@@ -112,7 +126,8 @@ export default function CubeDesktop() {
       setTimeout(() => setCursor({ ...target, down: true }), GLIDE + 100),
       setTimeout(() => {
         setCursor(null);
-        watchKeyboards(video);
+        if (opened) watchKeyboards(video);
+        else open("browser");
       }, GLIDE + 350),
     ];
     return () => {
@@ -131,6 +146,22 @@ export default function CubeDesktop() {
     }, HOLD);
     return () => clearTimeout(id);
   }, [holding]);
+
+  // Let the ending sink in, or the reopened tabs finish opening, then sum it up.
+  const reopening = app === "browser" && opened < KEYBOARDS.length;
+  useEffect(() => {
+    if (!done || !visible || reopening || cover !== "waiting") return;
+    const id = setTimeout(() => setCover("shown"), app === "cube" ? 4000 : 1500);
+    return () => clearTimeout(id);
+  }, [done, visible, reopening, cover, app, view]);
+
+  // On a replay the essay gets going without any help.
+  const typing = typesItself && visible && !done && app === "writer" && fresh < RESTLESS;
+  useEffect(() => {
+    if (!typing) return;
+    const id = setTimeout(() => write(2), 70);
+    return () => clearTimeout(id);
+  }, [typing, fresh]);
 
   const write = (n: number) => {
     setStarted(true);
@@ -155,9 +186,9 @@ export default function CubeDesktop() {
   const open = (next: App) => {
     setApp(next);
     setFresh(0);
+    if (next === "browser") setStarted(true);
   };
   const watchKeyboards = (n: number) => {
-    setStarted(true);
     setOpened((n) => Math.max(n, 1));
     setTab("keyboards");
     setVideo(n);
@@ -172,6 +203,7 @@ export default function CubeDesktop() {
     setOpened(0);
     setVideo(0);
     setView("vault");
+    setDone(true);
     open("cube");
   };
   const backToEssay = () => {
@@ -189,7 +221,7 @@ export default function CubeDesktop() {
   const win = (id: App) => ({ className: `pc-win pc-${id}${app === id ? " is-front" : ""}`, onPointerDown: () => app !== id && open(id) });
 
   return (
-    <div className="pc">
+    <>
       <div className="pc-screen" ref={screen} role="group" aria-label="A small desktop you can use">
         <div className="pc-bar">
           <span>{APPS.find((a) => a.id === app)!.name}</span>
@@ -310,17 +342,17 @@ export default function CubeDesktop() {
             <path d="M1 1v32l8.500-7.500 5.700 13.300 6.800-3-5.700-13H28Z" fill="#14110e" stroke="#f1eadb" strokeWidth="1.5" />
           </svg>
         )}
+
+        {cover === "shown" && (
+          <div className="pc-cover" role="status">
+            <p>Companion Cube ignores the Korean War video, because it’s for the essay. It only filters out the distractions.</p>
+            <button type="button" className="btn" onClick={() => setCover("closed")}>Look around</button>
+          </div>
+        )}
       </div>
 
-      <dl className="pc-mind">
-        <div><dt>Cube sees</dt><dd>{popup ? SUMMARY : activity}</dd></div>
-        <div className={popup ? "is-lit" : ""}>
-          <dt>{popup ? "Speaking up" : "Staying quiet"}</dt>
-          <dd>{popup === "snoozed" ? "Snoozed again. A break might help more." : decision.reason}</dd>
-        </div>
-      </dl>
       <p className="sr-only" role="status">{popup === "nudge" ? `Companion Cube: you were watching ${SUMMARY}. Save that to the Vault?` : ""}</p>
-    </div>
+    </>
   );
 }
 

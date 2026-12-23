@@ -16,14 +16,7 @@ export type Moment = {
   drifting: number;
   snoozedUntil: number;
 };
-export type Decision = { nudge: boolean; reason: string };
 
-export function decide({ minute, kind, drifting, snoozedUntil }: Moment): Decision {
-  const quiet = (reason: string) => ({ nudge: false, reason });
-  if (kind === "work") return quiet("This is the essay.");
-  if (kind === "research") return quiet("It’s a video, but it’s about the essay.");
-  if (kind === "cube") return quiet("Nothing to say. You’re already here.");
-  if (minute < snoozedUntil) return quiet(`Snoozed until ${clock(snoozedUntil)}.`);
-  if (drifting < SURE) return quiet("This might be drift. Waiting to be sure.");
-  return { nudge: true, reason: "A while on keyboards, and the essay is still open." };
-}
+/** Whether to speak up. Work and research are left alone, however long they run. */
+export const nudge = ({ minute, kind, drifting, snoozedUntil }: Moment) =>
+  kind === "drift" && minute >= snoozedUntil && drifting >= SURE;
