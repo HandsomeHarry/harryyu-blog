@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { START, clock, decide, type Kind } from "../../lib/cube";
+import { START, SURE, clock, decide, type Kind } from "../../lib/cube";
 
 const MINUTE = 1500; // real milliseconds per minute of the afternoon
 const HOLD = 3000;
@@ -9,7 +9,6 @@ const GLIDE = 900; // matches the transition on .pc-hand
 
 type App = "writer" | "browser" | "cube";
 type Entry = { title: string; app: string; group: string; from: number };
-type Saved = { at: number; video: number };
 
 const APPS: { id: App; name: string }[] = [
   { id: "writer", name: "Essay" },
@@ -21,6 +20,10 @@ const ESSAY =
 const OPENING = 92;
 const RESEARCH = "The Korean War in 12 minutes";
 const KEYBOARDS = ["This keyboard sounds like rain", "I lubed 61 switches by hand", "Do you need a number row?", "A whole PC inside a keyboard"];
+// What Cube calls the drift, worded as in the app: the nudge, the Vault, the history.
+const SUMMARY = "Keyboard review videos";
+const IDEA = "Keyboard Reviews";
+const GROUP = "Drift: Mechanical Keyboards";
 
 /** An afternoon at a PC with Companion Cube running. Type for a bit and the
     afternoon wanders off by itself. Scripted rules, no model. */
@@ -32,14 +35,14 @@ export default function CubeDesktop() {
   const [fresh, setFresh] = useState(0); // letters since attention last wandered
   const [cursor, setCursor] = useState<{ x: number; y: number; down: boolean } | null>(null);
   const [tab, setTab] = useState<"research" | "keyboards">("research");
-  const [tabsOpen, setTabsOpen] = useState(true); // the four keyboard tabs
+  const [opened, setOpened] = useState(0); // keyboard tabs opened so far
   const [video, setVideo] = useState(0);
   const [drifting, setDrifting] = useState(0);
   const [snoozedUntil, setSnoozedUntil] = useState(0);
   const [snoozes, setSnoozes] = useState(0);
   const [popup, setPopup] = useState<"nudge" | "snoozed" | null>(null);
   const [log, setLog] = useState<Entry[]>([]);
-  const [vault, setVault] = useState<Saved | null>(null); // all four tabs, saved as one
+  const [vault, setVault] = useState<number | null>(null); // the minute the four tabs were saved
   const [view, setView] = useState<"history" | "vault">("history");
   const [holding, setHolding] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -48,7 +51,7 @@ export default function CubeDesktop() {
 
   const watching = tab === "research" ? RESEARCH : KEYBOARDS[video];
   const kind: Kind = app === "writer" ? "work" : app === "cube" ? "cube" : tab === "research" ? "research" : "drift";
-  const activity = { writer: "History essay", browser: watching, cube: "Companion Cube" }[app];
+  const activity = { writer: "History Essay", browser: watching, cube: "Companion Cube" }[app];
   const decision = decide({ minute, kind, drifting, snoozedUntil });
   const running = started && !popup && visible;
 
@@ -71,18 +74,22 @@ export default function CubeDesktop() {
     const id = setTimeout(() => {
       setMinute(minute + 1);
       setDrifting(kind === "drift" ? drifting + 1 : 0);
-      // One tab leads to the next.
-      if (kind === "drift") setVideo((video + 1) % KEYBOARDS.length);
+      // One tab leads to the next. Once all are open, attention flips between them.
+      if (kind !== "drift") return;
+      if (opened < KEYBOARDS.length) {
+        setOpened(opened + 1);
+        setVideo(opened);
+      } else if (drifting + 1 !== SURE) setVideo((video + 1) % KEYBOARDS.length);
     }, MINUTE);
     return () => clearTimeout(id);
-  }, [running, minute, kind, drifting, video]);
+  }, [running, minute, kind, drifting, video, opened]);
 
   useEffect(() => {
     if (!started || kind === "cube") return;
     setLog((log) =>
       log.at(-1)?.title === activity
         ? log
-        : [...log, { title: activity, app: app === "writer" ? "Essay" : "Videos", group: kind === "drift" ? "Keyboards" : "Writing History Essay", from: minute }]
+        : [...log, { title: activity, app: app === "writer" ? "Essay" : "Videos", group: kind === "drift" ? GROUP : "Writing History Essay", from: minute }]
     );
   }, [started, activity]);
 
@@ -151,19 +158,19 @@ export default function CubeDesktop() {
   };
   const watchKeyboards = (n: number) => {
     setStarted(true);
-    setTabsOpen(true);
+    setOpened((n) => Math.max(n, 1));
     setTab("keyboards");
     setVideo(n);
     setDrifting(0);
     open("browser");
   };
   const save = () => {
-    setVault({ at: minute, video });
+    setVault(minute);
     setPopup(null);
     setDrifting(0);
     setTab("research");
-    setTabsOpen(false);
-    setVideo((video + 1) % KEYBOARDS.length);
+    setOpened(0);
+    setVideo(0);
     setView("vault");
     open("cube");
   };
@@ -174,8 +181,8 @@ export default function CubeDesktop() {
 
   const groups = log.reduce<{ name: string; from: number; items: Entry[] }[]>((all, e) => {
     const last = all.at(-1);
-    if (last?.name === e.group) last.items.push(e);
-    else all.push({ name: e.group, from: e.from, items: [e] });
+    if (last?.name !== e.group) all.push({ name: e.group, from: e.from, items: [e] });
+    else if (!last.items.some((i) => i.title === e.title)) last.items.push(e);
     return all;
   }, []);
 
@@ -190,7 +197,7 @@ export default function CubeDesktop() {
         </div>
 
         <section {...win("writer")} aria-label="Essay">
-          <p className="pc-title">History essay</p>
+          <p className="pc-title">History Essay</p>
           <button type="button" ref={page} className="pc-page" onClick={() => write(8)} onKeyDown={onKey}>
             <span className="sr-only">Write the essay. Press any letter. </span>
             <span>
@@ -208,7 +215,7 @@ export default function CubeDesktop() {
               <Icon id="browser" />
               <span>Korean War</span>
             </button>
-            {tabsOpen && KEYBOARDS.map((title, i) => (
+            {KEYBOARDS.slice(0, opened).map((title, i) => (
               <button key={title} type="button" title={title} aria-pressed={tab === "keyboards" && video === i} onClick={() => watchKeyboards(i)}>
                 <img src={`/keyboards/${i}.webp`} alt="" width="640" height="360" />
                 <span>{title}</span>
@@ -224,7 +231,7 @@ export default function CubeDesktop() {
         <section {...win("cube")} aria-label="Companion Cube">
           <div className="pc-tabs">
             <button type="button" aria-pressed={view === "history"} onClick={() => setView("history")}>History</button>
-            <button type="button" aria-pressed={view === "vault"} onClick={() => setView("vault")}>Vault{vault && " (1)"}</button>
+            <button type="button" aria-pressed={view === "vault"} onClick={() => setView("vault")}>Vault{vault !== null && " (1)"}</button>
           </div>
           <div className="pc-list">
             {view === "history" ? (
@@ -234,14 +241,16 @@ export default function CubeDesktop() {
                   <ul>{g.items.map((e, i) => <li key={i}>{e.app}: {e.title}</li>)}</ul>
                 </div>
               )) : <p>Your afternoon fills this in by itself.</p>
-            ) : vault ? (
-              <button type="button" className="pc-saved" onClick={() => watchKeyboards(vault.video)}>
-                <img src={`/keyboards/${vault.video}.webp`} alt="" width="640" height="360" />
-                <span><strong>{KEYBOARDS[vault.video]}</strong> and {KEYBOARDS.length - 1} more tabs, saved at {clock(vault.at)}</span>
+            ) : vault !== null ? (
+              <button type="button" className="pc-saved" onClick={() => watchKeyboards(0)}>
+                <span className="pc-thumbs">
+                  {KEYBOARDS.map((title, i) => <img key={title} src={`/keyboards/${i}.webp`} alt="" width="640" height="360" />)}
+                </span>
+                <span><strong>{IDEA}</strong> {KEYBOARDS.length} tabs, added today at {clock(vault)}</span>
               </button>
             ) : <p>Nothing saved yet. Get distracted first.</p>}
           </div>
-          {vault && (
+          {vault !== null && (
             <p className="pc-foot">
               <button type="button" className="btn" onClick={backToEssay}>Back to the essay</button>
             </p>
@@ -253,9 +262,9 @@ export default function CubeDesktop() {
           <div key={popup} className="pc-popup nudge-card" role="dialog" aria-label="Companion Cube">
             {popup === "nudge" ? (
               <>
-                <p>You’re watching</p>
-                <p className="nudge-title">“{watching}”</p>
-                <p>Save all four tabs to the Vault and keep working on “History essay”?</p>
+                <p>You were watching</p>
+                <p className="nudge-title">“{SUMMARY}”</p>
+                <p>Save that to the Vault and keep working on “History Essay”?</p>
                 <div className="nudge-actions">
                   <button
                     type="button"
@@ -304,13 +313,13 @@ export default function CubeDesktop() {
       </div>
 
       <dl className="pc-mind">
-        <div><dt>Cube sees</dt><dd>{activity}</dd></div>
+        <div><dt>Cube sees</dt><dd>{popup ? SUMMARY : activity}</dd></div>
         <div className={popup ? "is-lit" : ""}>
           <dt>{popup ? "Speaking up" : "Staying quiet"}</dt>
           <dd>{popup === "snoozed" ? "Snoozed again. A break might help more." : decision.reason}</dd>
         </div>
       </dl>
-      <p className="sr-only" role="status">{popup === "nudge" ? `Companion Cube: you’re watching ${watching}. Save it to the Vault?` : ""}</p>
+      <p className="sr-only" role="status">{popup === "nudge" ? `Companion Cube: you were watching ${SUMMARY}. Save that to the Vault?` : ""}</p>
     </div>
   );
 }

@@ -383,7 +383,7 @@ tbody th { font-size: 1.2rem; white-space: nowrap; }
 .pc-tabs { display: flex; gap: 2px; padding: 8px 8px 0; background: #ded6c5; }
 .pc-tabs button { padding: 8px 14px; border: 0; background: none; font-weight: 600; }
 .pc-tabs button[aria-pressed="true"] { background: #f4efe4; }
-.pc-sites button { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 8px 10px; font-size: 0.95rem; text-align: left; }
+.pc-sites button { flex: 1 1 0; min-width: 0; max-width: 190px; animation: tab-in 260ms var(--ease); display: flex; align-items: center; gap: 8px; padding: 8px 10px; font-size: 0.95rem; text-align: left; }
 .pc-sites button:not([aria-pressed="true"]):hover { background: #e9e2d3; }
 .pc-sites button > :first-child { flex: none; width: 20px; height: 20px; object-fit: cover; }
 .pc-sites span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -395,6 +395,8 @@ tbody th { font-size: 1.2rem; white-space: nowrap; }
 .pc-list time { margin-right: 8px; color: #5c5448; font-weight: 400; }
 .pc-list li { padding: 6px 0 6px 14px; border-left: 3px solid #cb7a1f; }
 .pc-saved { display: grid; grid-template-columns: minmax(110px, 2fr) 3fr; gap: 18px; align-items: center; width: 100%; padding: 12px; border: 0; background: #fffdf8; color: inherit; line-height: 1.4; text-align: left; animation: arrive 420ms var(--ease); }
+@keyframes tab-in { from { max-width: 0; opacity: 0; } }
+.pc-thumbs { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
 .pc-saved:hover strong { text-decoration: underline; }
 .pc-saved strong { display: block; font-size: 1.125rem; line-height: 1.25; }
 .pc-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 20px; padding: 12px 20px; background: #ded6c5; }
@@ -555,7 +557,7 @@ tbody th { font-size: 1.2rem; white-space: nowrap; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pc-caret, .pc-popup, .pc-saved { animation: none; }
+  .pc-caret, .pc-popup, .pc-saved, .pc-sites button { animation: none; }
   .pc-hand { transition: none; }
 }
 
