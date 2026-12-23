@@ -5,25 +5,21 @@ const lines = [
   "Being told about someone’s experience produces agreement.",
   "Being placed inside it produces recognition.",
 ];
-// Lines the props whisper in the game.
-const thoughts = ["Mmm... snacks.", "I watered it yesterday... or did I?", "Games... quick break?", "Or was it a test?"];
+import Thoughts from "./Thoughts.astro";
+import GameCursor from "./GameCursor.astro";
 ---
 
 <section class="board" data-reading-game aria-label="Playable reading minigame">
   <p class="passage">
     {lines.map((line) => <span class="line">{line.split(" ").map((w) => <><span data-word>{w}</span>{" "}</>)}</span>)}
   </p>
-  <div class="thoughts" aria-hidden="true">
-    {thoughts.map((t) => <span data-thought>{t}</span>)}
-  </div>
+  <Thoughts />
   <div class="board-controls">
     <button type="button" data-start>Start reading</button>
     <label><input type="checkbox" data-pull checked /> Pull my attention away</label>
     <p data-status role="status">Try to read this one word at a time, the way it feels with ADHD.</p>
   </div>
-  <span class="cursor" data-cursor aria-hidden="true">
-    <svg viewBox="0 0 24 28" width="24" height="28"><path d="M2 2v20l5.5-5 3.6 8.4 4-1.8-3.6-8.1H19z" /></svg>
-  </span>
+  <GameCursor />
 </section>
 
 <script>

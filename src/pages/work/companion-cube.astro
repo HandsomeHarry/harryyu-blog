@@ -1,11 +1,33 @@
 ---
 import BaseLayout from "../../components/BaseLayout.astro";
-import Figure from "../../components/Figure.astro";
-import NudgeDemo from "../../components/NudgeDemo.astro";
+import { getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import CubeDesktop from "../../components/islands/CubeDesktop";
+import DirectionTabs from "../../components/lib/DirectionTabs";
 import history from "../../assets/cube/history.jpg";
 import vault from "../../assets/cube/vault.jpg";
 import rhythm from "../../assets/cube/rhythm.jpg";
-const half = "(min-width: 640px) 48vw, 100vw";
+const url = async (src: ImageMetadata) => (await getImage({ src, width: Math.min(1600, src.width), format: "webp" })).src;
+const windows = [
+  {
+    label: "Vault",
+    src: await url(vault),
+    alt: "A table of saved ideas such as Keyboard Reviews and History of the QWERTY Layout, with the number of tabs in each.",
+    caption: "A distraction is often a good idea at a bad time. One click saves the tabs and apps you had open, so letting go does not mean losing it.",
+  },
+  {
+    label: "History",
+    src: await url(history),
+    alt: "Activities grouped under headings such as Writing History Essay and Lunch Break.",
+    caption: "Your day, grouped automatically. Dragging an item to another group also tells the model it guessed wrong.",
+  },
+  {
+    label: "Rhythm",
+    src: await url(rhythm),
+    alt: "A report naming weekday mornings from 9 to 11 as the best focus window.",
+    caption: "When you focus best. The detailed numbers stay hidden until you ask, so they cannot turn into a score.",
+  },
+];
 ---
 
 <BaseLayout
@@ -25,7 +47,12 @@ const half = "(min-width: 640px) 48vw, 100vw";
       </dl>
     </header>
 
-    <NudgeDemo />
+    <div>
+      <CubeDesktop client:visible />
+      <p class="pc-note">
+        This is a simulation with a few scripted rules. The real app asks a model on your own computer.
+      </p>
+    </div>
 
     <section>
       <div class="prose">
@@ -44,13 +71,17 @@ const half = "(min-width: 640px) 48vw, 100vw";
 
     <section>
       <div class="prose">
-        <h2>Two versions that did not work</h2>
+        <h2>What I threw away</h2>
         <p>
-          <strong>The first one kept score.</strong> It rated each hour and marked distractions in red. A UI
+          <strong>It began as a real, glowing cube.</strong> A glowing object on a desk is itself a
+          distraction, so I dropped it.
+        </p>
+        <p>
+          <strong>The first app kept score.</strong> It rated each hour and marked distractions in red. A UI
           designer who tried it said the scoring made them nervous, like working on a test.
         </p>
         <p>
-          <strong>The second one talked too much.</strong> It had modes and written summaries. A head of
+          <strong>The second talked too much.</strong> It had modes and written summaries. A head of
           engineering told me that reading a paragraph was too much after a day of work.
         </p>
         <p>
@@ -61,23 +92,8 @@ const half = "(min-width: 640px) 48vw, 100vw";
     </section>
 
     <section>
-      <div class="split">
-        <div class="prose">
-          <h2>The Vault keeps the rabbit hole</h2>
-          <p>
-            A distraction is often a good idea at a bad time. One click saves the tabs and apps you had open,
-            so letting go does not mean losing it.
-          </p>
-        </div>
-        <Figure src={vault} alt="The Vault window, a table of saved ideas such as Keyboard Reviews and History of the QWERTY Layout, with the number of tabs in each." />
-      </div>
-    </section>
-
-    <section>
-      <div class="duo">
-        <Figure src={history} sizes={half} alt="The History window, with activities grouped under headings such as Writing History Essay and Lunch Break." caption="History groups your day automatically. Dragging an item to another group also tells the model it guessed wrong." />
-        <Figure src={rhythm} sizes={half} alt="The Rhythm window, reporting weekday mornings from 9 to 11 as the best focus window." caption="Rhythm shows when you focus best. The detailed numbers stay hidden until you ask, so they cannot turn into a score." />
-      </div>
+      <div class="prose"><h2>What’s left is three quiet windows</h2></div>
+      <DirectionTabs client:visible label="Companion Cube windows" items={windows} />
     </section>
 
     <section>

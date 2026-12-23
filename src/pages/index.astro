@@ -1,128 +1,149 @@
 ---
 import { Picture } from "astro:assets";
 import BaseLayout from "../components/BaseLayout.astro";
-import ReadingGame from "../components/ReadingGame.astro";
+import Hero from "../components/Hero.astro";
+import NudgeDemo from "../components/NudgeDemo.astro";
+import NameBars from "../components/NameBars.astro";
+import HorsePad from "../components/HorsePad.astro";
+import Timeline from "../components/Timeline.astro";
 import { experience, education, skills } from "../data/resume";
 import boss from "../assets/adhd/boss.jpg";
 import history from "../assets/cube/history.jpg";
-
-const shot = { formats: ["webp"] as const, widths: [480, 800, 1200, 1600], sizes: "(min-width: 900px) 62vw, 100vw" };
+import lamps from "../assets/lamps.png";
 ---
 
 <BaseLayout
   title="Harry Yu, game designer and software engineer"
   description="Harry Yu (于士一) makes games and software for minds that work differently. Play a piece of ADHD Simulator, then read how it was built."
+  onBoard
 >
-  <section class="hero wrap">
-    <div class="hero-copy">
-      <h1>I make games and software for minds that work differently.</h1>
-      <p>
-        I’m Harry Yu, a game designer and software engineer at Carnegie Mellon’s
-        Entertainment Technology Center. My game lets you feel what ADHD is like.
-        My app helps people who live with it.
-      </p>
-      <p class="links">
-        <a href="/HarryYu_Resume_Game.pdf">Game résumé</a>
-        <a href="/HarryYu_Resume_Software.pdf">Software résumé</a>
-        <a href="https://github.com/HandsomeHarry">GitHub</a>
-        <a href="mailto:harryyu2002@gmail.com">Email</a>
-      </p>
-    </div>
-    <ReadingGame />
-  </section>
+  <Hero />
 
-  <section id="work" class="section wrap" aria-labelledby="work-h">
-    <h2 id="work-h">Two projects about ADHD</h2>
-
-    <article class="feature">
-      <a class="feature-shot" href="/work/adhd-simulator" tabindex="-1" aria-hidden="true">
-        <Picture src={boss} alt="" {...shot} />
-      </a>
-      <div class="feature-text">
-        <h3><a href="/work/adhd-simulator">ADHD Simulator</a></h3>
-        <p>
-          What does ADHD feel like? A first-person puzzle game that turns symptoms into
-          mechanics: your aim drifts, your task list fogs over, and the furniture talks to you.
-        </p>
-        <p class="soft">Director, programmer and level designer. Godot, GDScript, Blender. 500+ downloads in its first week, and still in development.</p>
+  <div id="work" class="panels">
+    <section class="panel panel-game" aria-labelledby="game-h">
+      <Picture src={boss} alt="" formats={["webp"]} widths={[640, 1080, 1600, 1920]} sizes="100vw" />
+      <div class="wrap panel-text">
+        <h2 id="game-h"><a href="/work/adhd-simulator">ADHD Simulator</a></h2>
+        <div class="panel-notes">
+          <p>
+            What does ADHD feel like? A first-person puzzle game that turns symptoms into mechanics.
+            Your aim drifts, your task list fogs over, and the furniture talks to you.
+          </p>
+          <p>Director, programmer and level designer. Godot. 500+ downloads in its first week, still in development.</p>
+        </div>
       </div>
-    </article>
+    </section>
 
-    <article class="feature">
-      <a class="feature-shot is-app" href="/work/companion-cube" tabindex="-1" aria-hidden="true">
-        <Picture src={history} alt="" {...shot} />
-      </a>
-      <div class="feature-text">
-        <h3><a href="/work/companion-cube">Companion Cube</a></h3>
-        <p>
-          What would actually help? A desktop companion that notices when you drift, saves the
-          rabbit hole for later, and never scores you. The model runs on your own machine.
-        </p>
-        <p class="soft">Design, research and engineering. Rust, Tauri, SQLite, a fine-tuned Qwen model.</p>
+    <section id="software" class="panel panel-app" aria-labelledby="app-h">
+      <div class="wrap panel-app-grid">
+        <div class="panel-text">
+          <h2 id="app-h"><a href="/work/companion-cube">Companion Cube</a></h2>
+          <div class="panel-notes">
+            <p>
+              What would actually help? A desktop companion that notices when you drift, saves the
+              rabbit hole for later, and never scores you.
+            </p>
+            <p>Design, research and engineering. Rust, Tauri, and a fine-tuned model that runs on your own machine.</p>
+          </div>
+        </div>
+        <div class="app-scene">
+          <Picture src={history} alt="Companion Cube’s History window, with a day’s activities grouped automatically." formats={["webp"]} widths={[480, 800, 1200]} sizes="(min-width: 900px) 55vw, 100vw" />
+          <div class="app-nudge"><NudgeDemo /></div>
+        </div>
       </div>
-    </article>
-  </section>
+    </section>
+  </div>
 
   <section id="also" class="section wrap" aria-labelledby="also-h">
     <h2 id="also-h">Also built</h2>
-    <ul class="rows">
-      <li>
-        <div><h3>Five team games at CMU</h3><p class="soft">2026 to now</p></div>
+    <div class="bento">
+      <article class="tile tile-games">
+        <div>
+          <h3>Five team games at CMU</h3>
+          <p>
+            I was the programmer on every team, building gameplay, input and interaction in Unity
+            and C# for VR, custom controllers and DDR dance pads.
+          </p>
+          <p>
+            In one, two players share a horse costume and drive its four legs on a dance pad. I made it
+            with my team. This is a smaller one for your arrow keys.
+          </p>
+        </div>
+        <HorsePad />
+      </article>
+      <a class="tile tile-car" href="/garage">
+        <Picture src={lamps} alt="" formats={["webp"]} widths={[480, 900]} sizes="(min-width: 900px) 40vw, 100vw" />
+        <h3>1983 Porsche 944</h3>
+        <p>One very stubborn car. Visit the garage.</p>
+      </a>
+      <article class="tile tile-perks">
+        <h3>DIY Perks China</h3>
+        <p class="big">250M views</p>
         <p>
-          I was the programmer on every team, building gameplay, input and interaction in Unity and C#.
-          Each game ran on different hardware, including VR, custom controllers and DDR dance pads.
+          I started the authorized Bilibili channel at 17 and still run it. Seven of us have localized
+          160+ videos, and my Python tools cut monthly accounting from eight hours to one.
         </p>
-      </li>
-      <li>
-        <div><h3>Pebble voice assistant</h3><p class="soft">2026</p></div>
-        <p>A watchface and voice assistant for the Pebble Time 2, built with the Pebble SDK and a text-to-speech pipeline.</p>
-      </li>
-      <li>
-        <div><h3>Self-hosted AI agents</h3><p class="soft">2026 to now</p></div>
+      </article>
+      <article class="tile">
+        <h3>Keyboard computer</h3>
+        <p>A mechanical keyboard with a laptop motherboard mounted underneath. It holds Chinese design patent CN306847318S.</p>
+      </article>
+      <article class="tile">
+        <h3>Crop cameras</h3>
         <p>
-          An agent stack on a server I run myself, routing between model providers. I maintain my own
-          patches to its Python gateway and retest them with every upstream update.
+          Two of us turned old laptop cameras into a grid that filmed crops growing, with a QR code for
+          shoppers. It won Best Marketing at DeisHacks.
         </p>
-      </li>
-      <li>
-        <div><h3>DIY Perks China</h3><p class="soft">2020 to now</p></div>
-        <p>
-          I started the authorized Bilibili channel for DIY Perks at 17 and still run it. Seven of us
-          have localized 160+ videos, now at 250M views. I wrote the Python tools that cut monthly
-          accounting from eight hours to one.
-        </p>
-      </li>
-      <li>
-        <div><h3>Keyboard computer</h3><p class="soft">2021</p></div>
-        <p>
-          A full PC built under an ergonomic mechanical keyboard, using a laptop motherboard. It holds
-          Chinese design patent CN306847318S.
-        </p>
-      </li>
-      <li>
-        <div><h3>1983 Porsche 944</h3><p class="soft">Ongoing</p></div>
-        <p>
-          One very stubborn car, a rebuilt shifter, and a dash housing I modeled and printed for CarPlay.{" "}
-          <a href="/garage">Visit the garage</a>
-        </p>
-      </li>
-    </ul>
+      </article>
+      <article class="tile">
+        <h3>Pebble voice assistant</h3>
+        <p>A watchface and voice assistant for the Pebble Time 2, with its own text-to-speech pipeline.</p>
+      </article>
+      <article class="tile">
+        <h3>Self-hosted AI agents</h3>
+        <p>An agent stack on my own server. I maintain patches to its Python gateway across every upstream update.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="also-true" class="section wrap" aria-labelledby="true-h">
+    <h2 id="true-h">Also true</h2>
+    <div class="also-true">
+      <NameBars />
+      <ul>
+        <li>
+          <h3>I perform crosstalk</h3>
+          <p>
+            It’s Chinese two-person stand-up. I joined a university club, performed at several other
+            universities, and have played the funny man. A joke that leaves your partner nowhere to go is
+            a bad joke.
+          </p>
+        </li>
+        <li>
+          <h3>“Tin Man” sold my SUV</h3>
+          <p>
+            The drive home from an eclipse took eight hours instead of four. At 2 am, with a friend asleep
+            in the back, that song came on. A few months later I had a two-seat Honda S2000.
+          </p>
+        </li>
+        <li>
+          <h3>My favorite teacher is a man in a pot</h3>
+          <p>
+            Getting Over It shaped how I think about design more than any other game. It has no boosts and
+            no loot boxes, and it respects the player.
+          </p>
+        </li>
+        <li>
+          <h3>4,000 hours of Counter-Strike</h3>
+          <p>I also set up my own surf server, with a timer.</p>
+        </li>
+      </ul>
+    </div>
   </section>
 
   <section id="experience" class="section wrap" aria-labelledby="experience-h">
     <h2 id="experience-h">Experience</h2>
-    <ul class="rows">
-      {experience.map((e) => (
-        <li>
-          <div>
-            <h3>{e.org}</h3>
-            <p>{e.role}</p>
-            <p class="soft">{e.dates}</p>
-          </div>
-          <ul>{e.points.map((p) => <li>{p}</li>)}</ul>
-        </li>
-      ))}
-    </ul>
+    <Timeline entries={experience} />
   </section>
 
   <div class="section wrap pair">

@@ -1,0 +1,27 @@
+---
+// 士一 and 土三 are built from nearly the same strokes, so the bars just move.
+---
+
+<div class="name-bars" data-name>
+  <svg viewBox="0 0 300 124" role="img" aria-label="士一" data-glyphs>
+    <rect class="n-top" x="12" y="38" width="116" height="14" />
+    <rect x="63" y="2" width="14" height="114" />
+    <rect class="n-foot" x="12" y="104" width="116" height="14" />
+    <rect class="n-extra" x="182" y="12" width="96" height="14" />
+    <rect class="n-one" x="172" y="58" width="116" height="14" />
+    <rect class="n-extra" x="172" y="104" width="116" height="14" />
+  </svg>
+  <p>My given name is <span lang="zh">士一</span>. At Alibaba my nickname was <span lang="zh">土三</span>. It’s mostly the same strokes.</p>
+  <button type="button" class="btn" data-move aria-pressed="false">Move the bars</button>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>("[data-name]")) {
+    const button = root.querySelector<HTMLButtonElement>("[data-move]")!;
+    button.addEventListener("click", () => {
+      const moved = root.classList.toggle("is-moved");
+      button.setAttribute("aria-pressed", String(moved));
+      root.querySelector("[data-glyphs]")!.setAttribute("aria-label", moved ? "土三" : "士一");
+    });
+  }
+</script>

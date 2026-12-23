@@ -1,4 +1,4 @@
-import { stepOffset, type Point } from "./pull";
+import { MAX_OFFSET, stepOffset, type Point } from "./pull";
 
 const DWELL = 0.4; // seconds on a word to read it
 const REACH = 12; // px of forgiveness around the current word
@@ -15,11 +15,8 @@ export function initReadingGame(board: HTMLElement) {
   let playing = false;
   let frame = 0;
   let last = 0;
-  let began = 0;
   let index = 0;
   let dwell = 0;
-  let onWord = false;
-  let slips = 0;
   let thought = -1;
   let thoughtAge = 0;
   let pointer: Point = { x: 0, y: 0 };
@@ -30,6 +27,14 @@ export function initReadingGame(board: HTMLElement) {
     const box = board.getBoundingClientRect();
     const r = el.getBoundingClientRect();
     return { left: r.left - box.left, top: r.top - box.top, right: r.right - box.left, bottom: r.bottom - box.top };
+  }
+
+  // Tells the line field behind the hero what to point at; null hands it back
+  // to the visitor's own cursor.
+  function steer(target: Point | null) {
+    const box = board.getBoundingClientRect();
+    const detail = target && { x: target.x + box.left, y: target.y + box.top };
+    dispatchEvent(new CustomEvent("magnet:steer", { detail }));
   }
 
   function nextThought() {
@@ -44,12 +49,12 @@ export function initReadingGame(board: HTMLElement) {
   function hush() {
     thoughts[thought]?.classList.remove("is-loud");
     thought = -1;
+    steer(null);
   }
 
   function begin() {
     playing = true;
-    index = dwell = slips = 0;
-    onWord = false;
+    index = dwell = 0;
     offset = { x: 0, y: 0 };
     const first = local(words[0]);
     pointer = { x: first.left - 24, y: first.bottom + 40 };
@@ -62,7 +67,7 @@ export function initReadingGame(board: HTMLElement) {
     start.textContent = "Stop";
     status.textContent = "Hold the cursor on the underlined word until it fills. Arrow keys work too.";
     if (pullBox.checked) nextThought();
-    began = last = performance.now();
+    last = performance.now();
     frame = requestAnimationFrame(tick);
   }
 
@@ -77,13 +82,9 @@ export function initReadingGame(board: HTMLElement) {
     status.textContent = message;
   }
 
-  function finish(now: number) {
-    const seconds = Math.round((now - began) / 1000);
-    end(
-      pullBox.checked
-        ? `You read ${words.length} words in ${seconds} seconds and lost your place ${slips} ${slips === 1 ? "time" : "times"}. Now try it with the pull off.`
-        : `${seconds} seconds with nothing pulling at you.`
-    );
+  // No time and no count of slips: Harry's projects do not keep score.
+  function finish() {
+    end(pullBox.checked ? `That was ${words.length} words. Try them again with the pull off.` : "The same words, with nothing pulling at you.");
   }
 
   function tick(now: number) {
@@ -104,19 +105,23 @@ export function initReadingGame(board: HTMLElement) {
     let cursor = { x: pointer.x + offset.x, y: pointer.y + offset.y };
     let target: Point | null = null;
     if (thought >= 0) {
-      const t = local(thoughts[thought]);
+      const t = local(thoughts[thought].querySelector<HTMLElement>("[data-prop]") ?? thoughts[thought]);
       target = { x: (t.left + t.right) / 2, y: (t.top + t.bottom) / 2 };
+      steer(target);
     }
-    offset = stepOffset(offset, cursor, target, dt);
+    // On a phone the finger cannot leave the screen to steer back, so the pull
+    // must stay small enough that words at the edge can still be reached.
+    const limit = Math.min(MAX_OFFSET, board.clientWidth * 0.1);
+    offset = stepOffset(offset, cursor, target, dt, limit);
     cursor = { x: pointer.x + offset.x, y: pointer.y + offset.y };
-    cursorEl.style.transform = `translate(${cursor.x}px, ${cursor.y}px)`;
+    // The harder it is dragged, the more the cursor leans and lifts.
+    cursorEl.style.transform = `translate(${cursor.x}px, ${cursor.y}px) rotate(${(offset.x / limit) * 16}deg)`;
+    cursorEl.style.setProperty("--lift", String(Math.hypot(offset.x, offset.y) / limit));
 
     const w = local(words[index]);
     const inside =
       cursor.x > w.left - REACH && cursor.x < w.right + REACH &&
       cursor.y > w.top - REACH && cursor.y < w.bottom + REACH;
-    if (onWord && !inside) slips++;
-    onWord = inside;
     dwell = Math.max(0, dwell + (inside ? dt : -dt * 0.5));
     words[index].style.setProperty("--read", String(Math.min(1, dwell / DWELL)));
 
@@ -125,14 +130,18 @@ export function initReadingGame(board: HTMLElement) {
       words[index].classList.add("is-read");
       index++;
       dwell = 0;
-      onWord = false;
-      if (index === words.length) return finish(now);
+        if (index === words.length) return finish();
       words[index].classList.add("is-current");
     }
     frame = requestAnimationFrame(tick);
   }
 
   start.addEventListener("click", () => (playing ? end("Stopped. The words are still yours to read.") : begin()));
+
+  // The headline's links rest while the words are being read.
+  board.addEventListener("click", (e) => {
+    if (playing && (e.target as Element).closest(".passage a")) e.preventDefault();
+  });
 
   addEventListener("pointermove", (e) => {
     if (!playing) return;

@@ -1,0 +1,13 @@
+---
+// The minigame's cursor, cut from a thick slab. It tilts and lifts off the
+// board as it gets dragged away. The tip sits at the top left corner.
+const face = "M0 0v32l8.500-7.500 5.700 13.300 6.800-3-5.700-13H27Z";
+---
+
+<span class="cursor" data-cursor aria-hidden="true">
+  <svg viewBox="0 0 34 46" width="37" height="50">
+    {[6, 5, 4, 3, 2, 1].map((n) => <path d={face} transform={`translate(${n * 0.8} ${n})`} fill="#85684a" />)}
+    <path d={face} fill="#f1eadb" />
+    <path d="M0 0l27 21.800H15.300l5.700 13-3.400 1.500Z" fill="#d2c5ab" />
+  </svg>
+</span>

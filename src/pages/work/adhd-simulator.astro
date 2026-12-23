@@ -1,12 +1,18 @@
 ---
 import BaseLayout from "../../components/BaseLayout.astro";
 import Figure from "../../components/Figure.astro";
+import { getImage } from "astro:assets";
 import ReadingGame from "../../components/ReadingGame.astro";
+import Daydream from "../../components/islands/Daydream";
+import FuzzyList from "../../components/islands/FuzzyList";
+import TalkingProps from "../../components/islands/TalkingProps";
+import Chapters from "../../components/islands/Chapters";
+import MorphingImage from "../../components/lib/MorphingImage";
 import boss from "../../assets/adhd/boss.jpg";
 import wizard from "../../assets/adhd/wizard.jpg";
 import reading from "../../assets/adhd/reading.jpg";
-import taskList from "../../assets/adhd/task-list.jpg";
-import morph from "../../assets/adhd/morph.jpg";
+import torch from "../../assets/adhd/torch.jpg";
+import potion from "../../assets/adhd/potion.jpg";
 import greybox from "../../assets/adhd/greybox.jpg";
 import arena from "../../assets/adhd/arena.jpg";
 import levelMap from "../../assets/adhd/level-map.jpg";
@@ -14,17 +20,46 @@ import sketchBoss from "../../assets/adhd/sketch-boss.jpg";
 import sketchReading from "../../assets/adhd/sketch-reading.jpg";
 import ghost from "../../assets/adhd/ghost.jpg";
 import deathCam from "../../assets/adhd/death-cam.jpg";
+import type { ImageMetadata } from "astro";
 import ice from "../../assets/adhd/ice.jpg";
 
-const third = "(min-width: 640px) 32vw, 100vw";
-const half = "(min-width: 640px) 48vw, 100vw";
+const url = async (src: ImageMetadata, width: number) => (await getImage({ src, width: Math.min(width, src.width), format: "webp" })).src;
+
+const chapters = [
+  {
+    title: "The Reality",
+    text: "You wake in a cluttered bedroom with no clear objective, then get called on to read aloud in class. The passage is dull on purpose, and your cursor will not stay on it.",
+    src: await url(reading, 1400),
+    alt: "An open book with most of its text faded, leaving only a few words dark enough to read.",
+  },
+  {
+    title: "The Imaginary",
+    text: "You drift off, and a wizard hands you a wand that stands for ADHD. He teaches you to use Daydream on purpose.",
+    src: await url(wizard, 1400),
+    alt: "A cartoon wizard with a white beard and blue hat faces the player in a torch-lit dungeon.",
+  },
+  {
+    title: "The Struggle",
+    text: "A two-stage fight with a ghost. Potions stand for medication: they pause the pull for a while, then leave you slower and with a narrower view. They help, and they do not fix everything. Beat the ghost and it turns out to be the wizard.",
+    src: await url(ghost, 1400),
+    alt: "A pale ghost with large hollow eyes fills the screen.",
+  },
+];
+const process = await Promise.all(
+  [
+    { src: greybox, alt: "Untextured white blocks laid out in the Godot editor.", caption: "Blocking out the arena" },
+    { src: arena, alt: "The finished arena, with brick walls, torches and the wizard in the middle.", caption: "The same idea, finished" },
+    { src: sketchBoss, alt: "Hand-drawn diagrams of two boss stages with a ring of fire and damage zones.", caption: "Planning the two boss stages" },
+    { src: levelMap, alt: "Overhead wireframe of a level showing rooms and corridors in pale blue on black.", caption: "A level seen from above" },
+  ].map(async (s) => ({ alt: s.alt, caption: s.caption, thumb: await url(s.src, 900), full: await url(s.src, 1800) }))
+);
 ---
 
 <BaseLayout
   title="ADHD Simulator, a game by Harry Yu"
   description="A first-person puzzle game that turns ADHD symptoms into mechanics. How it was designed, playtested and built in Godot."
 >
-  <article class="case wrap">
+  <article class="case wrap case-game">
     <header class="case-head">
       <div>
         <h1>ADHD Simulator</h1>
@@ -71,12 +106,9 @@ const half = "(min-width: 640px) 48vw, 100vw";
       </table>
     </section>
 
-    <section>
-      <div class="trio crop">
-        <Figure src={reading} sizes={third} alt="An open book with most of its text faded, leaving only a few words dark enough to read." caption="The reading minigame. The passage is dull on purpose, so skipping ahead is tempting." />
-        <Figure src={taskList} sizes={third} alt="A scroll listing tasks, most of them hidden behind patches of grey fog." caption="The fuzzy task list." />
-        <Figure src={morph} sizes={third} alt="A burst of green smoke on a brick wall where a torch used to be." caption="Daydream, mid-change: a wall torch on its way to becoming a potion." />
-      </div>
+    <section class="tryits" aria-label="Playable mechanics">
+      <Daydream client:visible torch={await url(torch, 640)} potion={await url(potion, 640)} />
+      <FuzzyList client:visible />
     </section>
 
     <section>
@@ -88,25 +120,8 @@ const half = "(min-width: 640px) 48vw, 100vw";
     </section>
 
     <section>
-      <div class="split">
-        <div class="prose">
-          <h2>From a messy bedroom to a ghost</h2>
-          <p>
-            <strong>The Reality</strong> starts in a cluttered bedroom with no clear objective, then moves
-            to a classroom where you are called on to read aloud.
-          </p>
-          <p>
-            <strong>The Imaginary</strong> is where you drift to. A wizard hands you a wand that stands for
-            ADHD and teaches you to use Daydream on purpose.
-          </p>
-          <p>
-            <strong>The Struggle</strong> is a two-stage fight with a ghost. Potions stand for medication:
-            they pause Magneto for a while, then leave you slower and with a narrower view. They help, and
-            they do not fix everything. Beat the ghost and it turns out to be the wizard.
-          </p>
-        </div>
-        <Figure src={wizard} alt="A cartoon wizard with a white beard and blue hat faces the player in a torch-lit dungeon." caption="The wizard was added after playtesting, to explain the metaphor." />
-      </div>
+      <div class="prose"><h2>From a messy bedroom to a ghost</h2></div>
+      <Chapters client:visible items={chapters} />
     </section>
 
     <section>
@@ -126,10 +141,7 @@ const half = "(min-width: 640px) 48vw, 100vw";
         </p>
       </div>
       <div class="duo crop">
-        <Figure src={greybox} sizes={half} alt="Untextured white blocks laid out in the Godot editor." caption="Blocking out the arena" />
-        <Figure src={arena} sizes={half} alt="The finished arena, with brick walls, torches and the wizard in the middle." caption="The same idea, finished" />
-        <Figure src={sketchBoss} sizes={half} alt="Hand-drawn diagrams of two boss stages with a ring of fire and damage zones." caption="Planning the two boss stages" />
-        <Figure src={levelMap} sizes={half} alt="Overhead wireframe of a level showing rooms and corridors in pale blue on black." caption="A level seen from above" />
+        {process.map((p) => <MorphingImage client:visible {...p} />)}
       </div>
     </section>
 
@@ -139,8 +151,10 @@ const half = "(min-width: 640px) 48vw, 100vw";
         <p>
           The props use a language model and text-to-speech, so their lines fit where you are and what you
           are doing. Network calls fail, and a silent prop breaks the effect, so every step has a way out.
+          The demo below uses lines from the game.
         </p>
       </div>
+      <TalkingProps client:visible />
       <ol class="flow">
         <li><strong>You come close</strong><span>If the prop spoke recently, a cooldown keeps it quiet.</span></li>
         <li><strong>Gather context</strong><span>The scene, plus who this prop is.</span></li>
@@ -152,10 +166,9 @@ const half = "(min-width: 640px) 48vw, 100vw";
     </section>
 
     <section>
-      <div class="trio crop">
-        <Figure src={ghost} sizes={third} alt="A pale ghost with large hollow eyes fills the screen." caption="Boss behavior runs on behavior trees." />
-        <Figure src={deathCam} sizes={third} alt="Overhead view of the round arena with two glowing lava pools." caption="The death camera pulls up over the arena." />
-        <Figure src={ice} sizes={third} alt="Low-poly icebergs and blue crystals under a cloudy sky." caption="The ice level is a slow errand, to make you feel the tedium." />
+      <div class="duo crop">
+        <Figure src={deathCam} alt="Overhead view of the round arena with two glowing lava pools." caption="The death camera pulls up over the arena." />
+        <Figure src={ice} alt="Low-poly icebergs and blue crystals under a cloudy sky." caption="The ice level is a slow errand, to make you feel the tedium." />
       </div>
     </section>
 
