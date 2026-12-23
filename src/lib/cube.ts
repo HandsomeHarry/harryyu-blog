@@ -5,7 +5,7 @@
 export type Kind = "work" | "research" | "drift" | "cube";
 
 export const START = 140; // minutes after noon
-export const SURE = 5; // minutes of drift before speaking up
+export const SURE = 4; // minutes of drift before speaking up
 
 export const clock = (m: number) => `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).padStart(2, "0")}`;
 

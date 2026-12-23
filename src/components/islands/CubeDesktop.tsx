@@ -9,7 +9,7 @@ const GLIDE = 900; // matches the transition on .pc-hand
 
 type App = "writer" | "browser" | "cube";
 type Entry = { title: string; app: string; group: string; from: number };
-type Saved = { title: string; at: number; video: number };
+type Saved = { at: number; video: number };
 
 const APPS: { id: App; name: string }[] = [
   { id: "writer", name: "Essay" },
@@ -32,13 +32,14 @@ export default function CubeDesktop() {
   const [fresh, setFresh] = useState(0); // letters since attention last wandered
   const [cursor, setCursor] = useState<{ x: number; y: number; down: boolean } | null>(null);
   const [tab, setTab] = useState<"research" | "keyboards">("research");
+  const [tabsOpen, setTabsOpen] = useState(true); // the four keyboard tabs
   const [video, setVideo] = useState(0);
   const [drifting, setDrifting] = useState(0);
   const [snoozedUntil, setSnoozedUntil] = useState(0);
   const [snoozes, setSnoozes] = useState(0);
   const [popup, setPopup] = useState<"nudge" | "snoozed" | null>(null);
   const [log, setLog] = useState<Entry[]>([]);
-  const [vault, setVault] = useState<Saved[]>([]);
+  const [vault, setVault] = useState<Saved | null>(null); // all four tabs, saved as one
   const [view, setView] = useState<"history" | "vault">("history");
   const [holding, setHolding] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -70,8 +71,8 @@ export default function CubeDesktop() {
     const id = setTimeout(() => {
       setMinute(minute + 1);
       setDrifting(kind === "drift" ? drifting + 1 : 0);
-      // One video leads to the next.
-      if (kind === "drift" && (drifting + 1) % 3 === 0) setVideo((video + 1) % KEYBOARDS.length);
+      // One tab leads to the next.
+      if (kind === "drift") setVideo((video + 1) % KEYBOARDS.length);
     }, MINUTE);
     return () => clearTimeout(id);
   }, [running, minute, kind, drifting, video]);
@@ -104,9 +105,7 @@ export default function CubeDesktop() {
       setTimeout(() => setCursor({ ...target, down: true }), GLIDE + 100),
       setTimeout(() => {
         setCursor(null);
-        setFresh(0);
-        setTab("keyboards");
-        setApp("browser");
+        watchKeyboards(video);
       }, GLIDE + 350),
     ];
     return () => {
@@ -150,11 +149,20 @@ export default function CubeDesktop() {
     setApp(next);
     setFresh(0);
   };
+  const watchKeyboards = (n: number) => {
+    setStarted(true);
+    setTabsOpen(true);
+    setTab("keyboards");
+    setVideo(n);
+    setDrifting(0);
+    open("browser");
+  };
   const save = () => {
-    setVault([{ title: watching, at: minute, video }, ...vault.filter((v) => v.title !== watching)]);
+    setVault({ at: minute, video });
     setPopup(null);
     setDrifting(0);
     setTab("research");
+    setTabsOpen(false);
     setVideo((video + 1) % KEYBOARDS.length);
     setView("vault");
     open("cube");
@@ -191,36 +199,32 @@ export default function CubeDesktop() {
               {typed >= ESSAY.length && <em>The rest is footnotes.</em>}
             </span>
           </button>
-          <p className="pc-hint">{started ? "Keep going. You’re doing great." : "Type anything, or tap the page. The essay writes itself."}</p>
+          {!started && <p className="pc-hint">Type anything, or tap the page. The essay writes itself.</p>}
         </section>
 
         <section {...win("browser")} aria-label="Videos">
-          <div className="pc-tabs">
-            <button type="button" aria-pressed={tab === "research"} onClick={() => setTab("research")}>Korean War</button>
-            <button type="button" aria-pressed={tab === "keyboards"} onClick={() => setTab("keyboards")}>Keyboard reviews</button>
+          <div className="pc-tabs pc-sites">
+            <button type="button" title={RESEARCH} aria-pressed={tab === "research"} onClick={() => setTab("research")}>
+              <Icon id="browser" />
+              <span>Korean War</span>
+            </button>
+            {tabsOpen && KEYBOARDS.map((title, i) => (
+              <button key={title} type="button" title={title} aria-pressed={tab === "keyboards" && video === i} onClick={() => watchKeyboards(i)}>
+                <img src={`/keyboards/${i}.webp`} alt="" width="640" height="360" />
+                <span>{title}</span>
+              </button>
+            ))}
           </div>
           <div className="pc-watch">
-            <div>
-              {tab === "research" ? <MapScene /> : <KeyboardClip n={video} playing={app === "browser" && visible && !popup} />}
-              <p className="pc-video">{watching}</p>
-            </div>
-            <ul>
-              {KEYBOARDS.map((title, i) => (
-                <li key={title}>
-                  <button type="button" onClick={() => { setStarted(true); setTab("keyboards"); setVideo(i); }} aria-current={tab === "keyboards" && video === i}>
-                    <img src={`/keyboards/${i}.webp`} alt="" width="640" height="360" loading="lazy" />
-                    {title}
-                  </button>
-                </li>
-              ))}
-            </ul>
+            {tab === "research" ? <MapScene /> : <KeyboardClip n={video} playing={app === "browser" && visible && !popup} />}
+            <p className="pc-video">{watching}</p>
           </div>
         </section>
 
         <section {...win("cube")} aria-label="Companion Cube">
           <div className="pc-tabs">
             <button type="button" aria-pressed={view === "history"} onClick={() => setView("history")}>History</button>
-            <button type="button" aria-pressed={view === "vault"} onClick={() => setView("vault")}>Vault{vault.length > 0 && ` (${vault.length})`}</button>
+            <button type="button" aria-pressed={view === "vault"} onClick={() => setView("vault")}>Vault{vault && " (1)"}</button>
           </div>
           <div className="pc-list">
             {view === "history" ? (
@@ -230,20 +234,15 @@ export default function CubeDesktop() {
                   <ul>{g.items.map((e, i) => <li key={i}>{e.app}: {e.title}</li>)}</ul>
                 </div>
               )) : <p>Your afternoon fills this in by itself.</p>
-            ) : vault.length ? (
-              <ul className="pc-vault">
-                {vault.map((v) => (
-                  <li key={v.title}>
-                    <img src={`/keyboards/${v.video}.webp`} alt="" width="640" height="360" />
-                    <div><strong>{v.title}</strong><span>Video, saved at {clock(v.at)}</span></div>
-                  </li>
-                ))}
-              </ul>
+            ) : vault ? (
+              <button type="button" className="pc-saved" onClick={() => watchKeyboards(vault.video)}>
+                <img src={`/keyboards/${vault.video}.webp`} alt="" width="640" height="360" />
+                <span><strong>{KEYBOARDS[vault.video]}</strong> and {KEYBOARDS.length - 1} more tabs, saved at {clock(vault.at)}</span>
+              </button>
             ) : <p>Nothing saved yet. Get distracted first.</p>}
           </div>
-          {vault.length > 0 && (
+          {vault && (
             <p className="pc-foot">
-              <span>It’ll be here after work.</span>
               <button type="button" className="btn" onClick={backToEssay}>Back to the essay</button>
             </p>
           )}
@@ -256,7 +255,7 @@ export default function CubeDesktop() {
               <>
                 <p>You’re watching</p>
                 <p className="nudge-title">“{watching}”</p>
-                <p>Save that to the Vault and keep working on “History essay”?</p>
+                <p>Save all four tabs to the Vault and keep working on “History essay”?</p>
                 <div className="nudge-actions">
                   <button
                     type="button"
